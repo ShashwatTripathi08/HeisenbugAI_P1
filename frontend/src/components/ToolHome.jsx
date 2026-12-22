@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
+  ArrowRight,
   Check,
   Copy,
   Download,
@@ -16,6 +17,28 @@ import {
 } from 'lucide-react';
 import { SAMPLES } from '../data/samples.js';
 import { buildMarkdown, highlightCode } from '../utils/syntaxHealer.js';
+import SubtleDecode from './ui/SubtleDecode.jsx';
+import SubtleMagnetic from './ui/SubtleMagnetic.jsx';
+import SegmentedPill from './ui/SegmentedPill.jsx';
+import SoftTiltCard from './ui/SoftTiltCard.jsx';
+
+const MINI_EXAMPLES = {
+  c: {
+    label: 'C',
+    before: 'int arr[3] = (1, 2, 3):\nint ptr = arr\nprintf("%d", (ptr+1)):',
+    after: 'int arr[3] = {1, 2, 3};\nint *ptr = arr;\nprintf("%d", *(ptr + 1));',
+  },
+  java: {
+    label: 'Java',
+    before: 'class Circle extend Shape |\n  aOverride\n  void draw():',
+    after: 'class Circle extends Shape {\n  @Override\n  void draw() {',
+  },
+  python: {
+    label: 'Python',
+    before: 'if low > high:\nreturn -1\nmid = (low + high) / 2',
+    after: 'if low > high:\n    return -1\nmid = (low + high) // 2',
+  },
+};
 
 function formatBytes(bytes) {
   if (bytes < 1024) return `${bytes} B`;
@@ -40,13 +63,14 @@ export default function ToolHome({
   onToast,
 }) {
   const fileInputRef = useRef(null);
-  const [selectedFile, setSelectedFile] = useState(null); // { name, sizeLabel, sampleId }
+  const [selectedFile, setSelectedFile] = useState(null);
   const [dragOver, setDragOver] = useState(false);
   const [showKey, setShowKey] = useState(false);
-  const [phase, setPhase] = useState(initialResult ? 'done' : 'idle'); // 'idle' | 'uploading' | 'fixing' | 'done'
+  const [phase, setPhase] = useState(initialResult ? 'done' : 'idle');
   const [result, setResult] = useState(initialResult || null);
-  const [tab, setTab] = useState('notes'); // 'notes' | 'fixes' | 'markdown'
+  const [tab, setTab] = useState('notes');
   const [copied, setCopied] = useState(false);
+  const [exampleLang, setExampleLang] = useState('c');
 
   const handleFile = (file) => {
     if (!file) return;
@@ -77,9 +101,9 @@ export default function ToolHome({
     }
 
     setPhase('uploading');
-    await new Promise((r) => setTimeout(r, 600));
+    await new Promise((r) => setTimeout(r, 560));
     setPhase('fixing');
-    await new Promise((r) => setTimeout(r, 900));
+    await new Promise((r) => setTimeout(r, 860));
 
     const base = SAMPLES[selectedFile.sampleId] || SAMPLES['c-pointers'];
     const output = {
@@ -118,29 +142,33 @@ export default function ToolHome({
   };
 
   const running = phase === 'uploading' || phase === 'fixing';
+  const activeEx = MINI_EXAMPLES[exampleLang];
 
   return (
-    <div className="mx-auto w-full max-w-[780px] space-y-10">
-      {/* Calm, centered headline */}
-      <div className="pt-4 text-center sm:pt-8">
-        <h1 className="text-[clamp(2rem,4.5vw,3rem)] font-bold leading-[1.1] tracking-[-0.03em] text-ink">
+    <div className="mx-auto w-full max-w-[820px] space-y-12">
+      {/* Calm, purposeful hero */}
+      <div className="pt-3 text-center sm:pt-6">
+        <p className="mb-3 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-accent">
+          <SubtleDecode text="SCAN → CLEAN CODE" duration={650} />
+        </p>
+        <h1 className="text-[clamp(2rem,4.5vw,3.05rem)] font-bold leading-[1.1] tracking-[-0.03em] text-ink">
           Turn scanned code PDFs into clean notes
         </h1>
-        <p className="mx-auto mt-3.5 max-w-[50ch] text-[16px] text-ink-2">
-          Upload your lecture scan, paste your Gemini API key, and get readable notes with fixed code in seconds.
+        <p className="mx-auto mt-3.5 max-w-[48ch] text-[15.5px] text-ink-2">
+          Upload a blurry lecture scan, enter your Gemini key, and get readable notes with repaired syntax.
         </p>
         <button
           type="button"
           onClick={onStartTutorial}
-          className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-medium text-accent hover:underline"
+          className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-1.5 text-[12.5px] font-medium text-ink-2 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-colors hover:border-accent/50 hover:text-accent"
         >
-          <Play className="h-3.5 w-3.5 fill-current" /> New here? Take the quick animated tour
+          <Play className="h-3 w-3 fill-current text-accent" /> Quick tutorial
         </button>
       </div>
 
-      {/* Primary Tool Card — Clean & Uncluttered */}
+      {/* Main Tool Card */}
       <section className="tool-card space-y-6 rounded-2xl p-6 sm:p-8">
-        {/* Step 1: Drop PDF */}
+        {/* Dropzone */}
         <div
           data-tour="upload"
           onClick={() => fileInputRef.current?.click()}
@@ -151,12 +179,12 @@ export default function ToolHome({
             setDragOver(false);
             handleFile(e.dataTransfer?.files?.[0]);
           }}
-          className={`cursor-pointer rounded-2xl border-2 border-dashed p-8 text-center transition-colors sm:p-10 ${
+          className={`cursor-pointer rounded-2xl border-2 border-dashed p-8 text-center transition-colors sm:p-9 ${
             dragOver
               ? 'border-accent bg-accent-soft'
               : selectedFile
               ? 'border-accent/40 bg-accent-soft/40'
-              : 'border-line-strong bg-muted/50 hover:border-accent/60 hover:bg-muted/80'
+              : 'border-line-strong bg-muted/45 hover:border-accent/60 hover:bg-muted/75'
           }`}
         >
           <input
@@ -169,11 +197,17 @@ export default function ToolHome({
 
           {!selectedFile ? (
             <div className="flex flex-col items-center">
-              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-surface text-accent shadow-xs border border-line">
+              <div className="mb-3.5 flex h-12 w-12 items-center justify-center rounded-xl border border-line bg-surface text-accent shadow-[0_1px_2px_rgba(16,24,40,0.06)]">
                 <Upload className="h-5 w-5" />
               </div>
               <p className="text-[15px] font-semibold text-ink">Choose a scanned PDF or drag it here</p>
-              <p className="mt-1 text-[13px] text-ink-3">Supports PDF, PNG, and JPG scans</p>
+              <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5 font-mono text-[11px] text-ink-3">
+                {['C', 'C++', 'Java', 'Python'].map((lang) => (
+                  <span key={lang} className="rounded-md border border-line bg-surface px-2 py-0.5 text-ink-2">
+                    {lang}
+                  </span>
+                ))}
+              </div>
               <button
                 type="button"
                 onClick={(e) => {
@@ -188,13 +222,13 @@ export default function ToolHome({
           ) : (
             <div className="flex items-center justify-between gap-4 text-left">
               <div className="flex min-w-0 items-center gap-3.5">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface text-accent border border-line">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-accent">
                   <FileText className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
                   <p className="truncate text-[14.5px] font-semibold text-ink">{selectedFile.name}</p>
                   <p className="text-[12.5px] text-ink-3">
-                    {selectedFile.sizeLabel} {selectedFile.isSample ? '· Sample scan' : '· Ready to process'}
+                    {selectedFile.sizeLabel} {selectedFile.isSample ? '· Sample scan' : '· Ready to fix'}
                   </p>
                 </div>
               </div>
@@ -214,7 +248,7 @@ export default function ToolHome({
           )}
         </div>
 
-        {/* Step 2: Single-Row API Key Input */}
+        {/* Single-row API Key */}
         <div data-tour="apikey" className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label htmlFor="gemini-key" className="inline-flex items-center gap-1.5 text-[13px] font-medium text-ink">
@@ -235,7 +269,7 @@ export default function ToolHome({
               type={showKey ? 'text' : 'password'}
               value={apiKey}
               onChange={(e) => onApiKeyChange(e.target.value)}
-              placeholder="Paste your key (AIza… or AQ…) — optional for sample demo"
+              placeholder="Paste your key (AIza… or AQ…) — optional for demo"
               autoComplete="off"
               className="h-11 flex-1 rounded-xl border border-line bg-canvas px-3.5 font-mono text-[13px] text-ink outline-none transition-colors focus:border-accent"
             />
@@ -253,25 +287,29 @@ export default function ToolHome({
           </p>
         </div>
 
-        {/* Step 3: Action Button */}
-        <button
-          data-tour="submit"
-          type="button"
-          onClick={handleRun}
-          disabled={running}
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent text-[15px] font-semibold text-white transition-colors hover:bg-accent-hover disabled:opacity-65"
-        >
-          {running ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              {phase === 'uploading' ? 'Uploading PDF…' : 'Reading & fixing code…'}
-            </>
-          ) : (
-            'Fix My PDF'
-          )}
-        </button>
+        {/* Tactile primary action (toned-down magnetic pull) */}
+        <SubtleMagnetic className="w-full">
+          <button
+            data-tour="submit"
+            type="button"
+            onClick={handleRun}
+            disabled={running}
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent text-[15px] font-semibold text-white shadow-[0_6px_18px_-8px_rgba(29,78,216,0.65)] transition-colors hover:bg-accent-hover disabled:opacity-65"
+          >
+            {running ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                {phase === 'uploading' ? 'Uploading PDF…' : 'Reading & fixing code…'}
+              </>
+            ) : (
+              <>
+                Fix My PDF <ArrowRight className="h-4 w-4" />
+              </>
+            )}
+          </button>
+        </SubtleMagnetic>
 
-        {/* Simple 3-step animated progress indicator during run */}
+        {/* Simple 3-step progress during run */}
         <AnimatePresence>
           {running && (
             <motion.div
@@ -297,36 +335,27 @@ export default function ToolHome({
         </AnimatePresence>
       </section>
 
-      {/* Output Card — Appears smoothly only after processing */}
+      {/* Output Card — Smoothly revealed when ready */}
       <AnimatePresence>
         {phase === 'done' && result && (
           <motion.section
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
-            transition={{ duration: 0.28 }}
+            transition={{ duration: 0.26 }}
             className="tool-card overflow-hidden rounded-2xl"
           >
-            {/* Output header */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-4">
-              <div className="flex items-center gap-1 rounded-xl bg-muted p-1">
-                {[
-                  { id: 'notes', label: 'Notes' },
-                  { id: 'fixes', label: `Fixes (${result.bugs.length})` },
-                  { id: 'markdown', label: 'Markdown' },
-                ].map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setTab(t.id)}
-                    className={`rounded-lg px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
-                      tab === t.id ? 'bg-surface text-ink shadow-xs' : 'text-ink-2 hover:text-ink'
-                    }`}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
+              <SegmentedPill
+                ariaLabel="Output view"
+                value={tab}
+                onChange={setTab}
+                options={[
+                  { value: 'notes', label: 'Notes' },
+                  { value: 'fixes', label: `Fixes (${result.bugs.length})` },
+                  { value: 'markdown', label: 'Markdown' },
+                ]}
+              />
 
               <div className="flex items-center gap-2">
                 <button
@@ -347,7 +376,6 @@ export default function ToolHome({
               </div>
             </div>
 
-            {/* Output Body */}
             <div className="p-6 sm:p-8">
               {tab === 'notes' && (
                 <div className="space-y-6">
@@ -388,8 +416,8 @@ export default function ToolHome({
                         <span>{bug.category}</span>
                       </div>
                       <div className="divide-y divide-line font-mono text-[12.5px]">
-                        <div className="bg-danger-soft px-4 py-2 text-danger overflow-x-auto">- {bug.before}</div>
-                        <div className="bg-ok-soft px-4 py-2 text-ok overflow-x-auto">+ {bug.after}</div>
+                        <div className="overflow-x-auto bg-danger-soft px-4 py-2 text-danger">- {bug.before}</div>
+                        <div className="overflow-x-auto bg-ok-soft px-4 py-2 text-ok">+ {bug.after}</div>
                       </div>
                       <p className="border-t border-line px-4 py-2.5 text-[13px] text-ink-2">{bug.reason}</p>
                     </div>
@@ -406,6 +434,59 @@ export default function ToolHome({
           </motion.section>
         )}
       </AnimatePresence>
+
+      {/* Concise 3-step visual strip (fills page with calm clarity) */}
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {[
+          { num: '01', title: 'Upload PDF', desc: 'Any scanned lecture sheet or code printout.' },
+          { num: '02', title: 'Add your key', desc: 'Runs directly on your free Gemini API key.' },
+          { num: '03', title: 'Copy clean notes', desc: 'Get fixed code, diffs, and Markdown export.' },
+        ].map((item) => (
+          <SoftTiltCard key={item.num} className="rounded-2xl p-5">
+            <span className="font-mono text-[11px] font-semibold text-accent">{item.num}</span>
+            <h2 className="mt-1.5 text-[15px] font-semibold text-ink">{item.title}</h2>
+            <p className="mt-1 text-[13px] leading-relaxed text-ink-2">{item.desc}</p>
+          </SoftTiltCard>
+        ))}
+      </section>
+
+      {/* Compact live example preview — communicates value in 2 seconds */}
+      <section className="tool-card overflow-hidden rounded-2xl">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3.5 sm:px-6">
+          <div>
+            <h2 className="text-[14.5px] font-semibold text-ink">What Heisenbug fixes</h2>
+            <p className="text-[12.5px] text-ink-3">Common scanner typos repaired automatically.</p>
+          </div>
+          <SegmentedPill
+            ariaLabel="Example language"
+            value={exampleLang}
+            onChange={setExampleLang}
+            options={[
+              { value: 'c', label: 'C' },
+              { value: 'java', label: 'Java' },
+              { value: 'python', label: 'Python' },
+            ]}
+          />
+        </div>
+        <div className="grid grid-cols-1 divide-y divide-line sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+          <div className="p-5">
+            <p className="mb-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-danger">
+              Scanned OCR
+            </p>
+            <pre className="overflow-x-auto rounded-xl bg-danger-soft/75 p-4 font-mono text-[12.5px] leading-[1.7] text-danger">
+              <code>{activeEx.before}</code>
+            </pre>
+          </div>
+          <div className="p-5">
+            <p className="mb-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-ok">
+              Cleaned Output
+            </p>
+            <pre className="overflow-x-auto rounded-xl bg-ok-soft/75 p-4 font-mono text-[12.5px] leading-[1.7] text-ok">
+              <code>{activeEx.after}</code>
+            </pre>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

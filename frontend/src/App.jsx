@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Code2, Moon, Play, Sun, User } from 'lucide-react';
+import { Moon, Play, Sun, User } from 'lucide-react';
 import ToolHome, { maskApiKey } from './components/ToolHome.jsx';
 import TutorialTour from './components/TutorialTour.jsx';
 import ApiKeyGuideModal from './components/ApiKeyGuideModal.jsx';
 import AccountModal from './components/AccountModal.jsx';
+import BrandLogo from './components/ui/BrandLogo.jsx';
 import PersonalHistory from './pages/PersonalHistory.jsx';
 import WhyUs from './pages/WhyUs.jsx';
 import { SAMPLES } from './data/samples.js';
@@ -33,7 +34,7 @@ export default function App() {
   const [theme, setTheme] = useState(() => {
     try { return localStorage.getItem(STORAGE_THEME) || 'light'; } catch { return 'light'; }
   });
-  const [page, setPage] = useState('tool'); // 'tool' | 'why' | 'history'
+  const [page, setPage] = useState('tool');
   const [apiKey, setApiKey] = useState(() => {
     try { return localStorage.getItem(STORAGE_KEY) || ''; } catch { return ''; }
   });
@@ -103,20 +104,23 @@ export default function App() {
     ]);
   };
 
+  const go = (id) => {
+    setPage(id);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
-      {/* Clean, Minimal Header */}
+      {/* Header */}
       <header className="no-print sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-[1080px] items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-[1040px] items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-6">
             <button
               type="button"
-              onClick={() => setPage('tool')}
-              className="flex items-center gap-2 text-[15.5px] font-bold tracking-[-0.02em] text-ink"
+              onClick={() => go('tool')}
+              className="flex items-center gap-2.5 text-[15.5px] font-bold tracking-[-0.02em] text-ink"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-white">
-                <Code2 className="h-4 w-4" />
-              </span>
+              <BrandLogo size={30} />
               <span>Heisenbug</span>
             </button>
 
@@ -130,8 +134,8 @@ export default function App() {
                   key={item.id}
                   type="button"
                   data-tour={item.tour}
-                  onClick={() => { setPage(item.id); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                  className={`rounded-lg px-3 py-1.5 text-[13.5px] font-medium transition-colors ${
+                  onClick={() => go(item.id)}
+                  className={`relative rounded-lg px-3 py-1.5 text-[13.5px] font-medium transition-colors ${
                     page === item.id
                       ? 'bg-accent-soft text-accent'
                       : 'text-ink-2 hover:bg-muted hover:text-ink'
@@ -173,8 +177,8 @@ export default function App() {
         </div>
       </header>
 
-      {/* Spacious Main Content */}
-      <main className="mx-auto w-full max-w-[1080px] flex-1 px-4 pb-20 pt-10 sm:px-6 sm:pt-14">
+      {/* Main Content */}
+      <main className="mx-auto w-full max-w-[1040px] flex-1 px-4 pb-20 pt-10 sm:px-6 sm:pt-12">
         {page === 'tool' && (
           <motion.div key="tool" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
             <ToolHome
@@ -205,8 +209,7 @@ export default function App() {
               onClearSearches={() => { setSearchHistory([]); showToast('Cleared search history'); }}
               onOpenScan={(scan) => {
                 setReopenedResult(scan);
-                setPage('tool');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                go('tool');
               }}
               onDeleteScan={(runId) => {
                 setScans((prev) => prev.filter((s) => s.runId !== runId));
@@ -219,38 +222,57 @@ export default function App() {
 
       {/* Requested Disclaimer Banner Above Footer */}
       <div className="no-print border-t border-line bg-muted/50">
-        <div className="mx-auto max-w-[1080px] px-4 py-4 text-center text-[13px] text-ink-2 sm:px-6">
+        <div className="mx-auto max-w-[1040px] px-4 py-4 text-center text-[13px] text-ink-2 sm:px-6">
           We&apos;re working on adding our own API keys, but at the moment we can&apos;t afford to cover them—so you need to provide your own free Gemini API key {page === 'tool' ? 'above' : 'on the Tool page'}.{' '}
-          <button
-            type="button"
-            onClick={() => setKeyGuideOpen(true)}
-            className="font-medium text-accent hover:underline"
-          >
+          <button type="button" onClick={() => setKeyGuideOpen(true)} className="font-medium text-accent hover:underline">
             Learn how to get one
           </button>
           .
         </div>
       </div>
 
-      {/* Minimal Footer */}
+      {/* Branded 3-Column Footer */}
       <footer className="no-print border-t border-line bg-surface">
-        <div className="mx-auto flex max-w-[1080px] flex-wrap items-center justify-between gap-3 px-4 py-5 text-[12.5px] text-ink-3 sm:px-6">
-          <span>Heisenbug · Created by Shashwat Tripathi</span>
-          <div className="flex items-center gap-5">
-            <a href="https://github.com/ShashwatTripathi08/Heisenbug_agent" target="_blank" rel="noreferrer" className="hover:text-ink">
-              GitHub
-            </a>
-            <a href="https://linkedin.com/in/shashwat-tripathi" target="_blank" rel="noreferrer" className="hover:text-ink">
-              LinkedIn
-            </a>
-            <button type="button" onClick={handleStartTutorial} className="hover:text-ink">
-              Tutorial
-            </button>
+        <div className="mx-auto max-w-[1040px] px-4 py-10 sm:px-6">
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-[1.4fr_1fr_1fr]">
+            <div className="space-y-3">
+              <div className="flex items-center gap-2.5 text-[15px] font-bold tracking-[-0.02em] text-ink">
+                <BrandLogo size={26} />
+                <span>Heisenbug</span>
+              </div>
+              <p className="max-w-[34ch] text-[13px] leading-relaxed text-ink-2">
+                Clean, copy-ready notes from scanned programming PDFs—powered by your Gemini API key.
+              </p>
+            </div>
+
+            <div className="space-y-2.5">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">Product</p>
+              <ul className="space-y-2 text-[13.5px] text-ink-2">
+                <li><button type="button" onClick={() => go('tool')} className="hover:text-ink">PDF Tool</button></li>
+                <li><button type="button" onClick={() => go('why')} className="hover:text-ink">Why Us</button></li>
+                <li><button type="button" onClick={() => go('history')} className="hover:text-ink">Your History</button></li>
+                <li><button type="button" onClick={handleStartTutorial} className="hover:text-ink">Quick Tutorial</button></li>
+              </ul>
+            </div>
+
+            <div className="space-y-2.5">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">Links</p>
+              <ul className="space-y-2 text-[13.5px] text-ink-2">
+                <li><a href="https://github.com/ShashwatTripathi08/Heisenbug_agent" target="_blank" rel="noreferrer" className="hover:text-ink">GitHub Repo</a></li>
+                <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer" className="hover:text-ink">Google AI Studio</a></li>
+                <li><a href="https://linkedin.com/in/shashwat-tripathi" target="_blank" rel="noreferrer" className="hover:text-ink">LinkedIn</a></li>
+                <li><a href="https://instagram.com/shashwat.tripathi18" target="_blank" rel="noreferrer" className="hover:text-ink">Instagram</a></li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-5 text-[12px] text-ink-3">
+            <span>Created by Shashwat Tripathi · Ziro.Digital Hackathon 2026</span>
+            <span className="font-mono">v2.0 frontend</span>
           </div>
         </div>
       </footer>
 
-      {/* Guided Tour & Modals */}
       <TutorialTour
         open={tourOpen}
         onClose={() => setTourOpen(false)}
@@ -259,7 +281,6 @@ export default function App() {
       <ApiKeyGuideModal open={keyGuideOpen} onClose={() => setKeyGuideOpen(false)} />
       <AccountModal open={accountOpen} onClose={() => setAccountOpen(false)} />
 
-      {/* Quiet Toast */}
       <AnimatePresence>
         {toast && (
           <motion.div
