@@ -1,126 +1,120 @@
 @import "tailwindcss";
 
 /* ============================================================================
-   HEISENBUG — Clean Editorial Tool System (Tailwind CSS v4)
-   Calm, spacious, zero clutter. Inspired by Adobe Acrobat & modern doc tools.
+   HEISENBUG — WEAV-INSPIRED COLOR-BLOCKED FRAMEWORK (Tailwind CSS v4)
+   Exact tonal rhythm: Cobalt #2052eb · Blush #fadbe5 · Stone #e7e7e2
+                       Espresso #262320 · Pure White #ffffff
    ============================================================================ */
 
 @theme {
-  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: "Inter Tight", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter Tight", "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "Fragment Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-canvas: var(--bg-canvas);
-  --color-surface: var(--bg-surface);
-  --color-muted: var(--bg-muted);
-  --color-line: var(--border-line);
-  --color-line-strong: var(--border-strong);
-
-  --color-ink: var(--ink-primary);
-  --color-ink-2: var(--ink-secondary);
-  --color-ink-3: var(--ink-tertiary);
-
-  --color-accent: var(--accent);
-  --color-accent-hover: var(--accent-hover);
-  --color-accent-soft: var(--accent-soft);
-
-  --color-ok: var(--ok);
-  --color-ok-soft: var(--ok-soft);
-  --color-danger: var(--danger);
-  --color-danger-soft: var(--danger-soft);
-  --color-code-bg: var(--code-bg);
-}
-
-:root {
-  color-scheme: light;
-  --bg-canvas: #f7f8fa;
-  --bg-surface: #ffffff;
-  --bg-muted: #f1f3f6;
-  --border-line: #e4e7ec;
-  --border-strong: #cdd3dd;
-
-  --ink-primary: #101828;
-  --ink-secondary: #475467;
-  --ink-tertiary: #667085;
-
-  --accent: #1d4ed8;
-  --accent-hover: #1e40af;
-  --accent-soft: #eff6ff;
-
-  --ok: #047857;
-  --ok-soft: #ecfdf5;
-  --danger: #be123c;
-  --danger-soft: #fff1f2;
-
-  --code-bg: #0f172a;
-}
-
-[data-theme="dark"] {
-  color-scheme: dark;
-  --bg-canvas: #0f1115;
-  --bg-surface: #161920;
-  --bg-muted: #1e222b;
-  --border-line: #282d39;
-  --border-strong: #394050;
-
-  --ink-primary: #f3f4f6;
-  --ink-secondary: #a1a9b8;
-  --ink-tertiary: #747d8e;
-
-  --accent: #3b82f6;
-  --accent-hover: #60a5fa;
-  --accent-soft: rgba(59, 130, 246, 0.14);
-
-  --ok: #34d399;
-  --ok-soft: rgba(16, 185, 129, 0.14);
-  --danger: #fb7185;
-  --danger-soft: rgba(244, 63, 94, 0.14);
-
-  --code-bg: #0b0d12;
+  --color-cobalt: #2052eb;
+  --color-cobalt-dark: #1942c2;
+  --color-blush: #fadbe5;
+  --color-blush-soft: #fdf0f4;
+  --color-stone-bg: #e7e7e2;
+  --color-stone-soft: #f5f5f2;
+  --color-espresso: #262320;
+  --color-espresso-muted: #5f5b55;
+  --color-hairline: rgba(38, 35, 32, 0.12);
+  --color-hairline-dark: rgba(255, 255, 255, 0.16);
 }
 
 @layer base {
   html {
-    background: var(--bg-canvas);
+    background: #2052eb;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
   }
 
   body {
     margin: 0;
     min-height: 100vh;
-    background: var(--bg-canvas);
-    color: var(--ink-primary);
+    background: #ffffff;
+    color: #262320;
     font-family: var(--font-sans);
-    font-size: 15px;
-    line-height: 1.6;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    font-size: 16px;
+    line-height: 1.45;
+    overflow-x: hidden;
   }
 
   ::selection {
-    background: var(--accent);
-    color: #fff;
+    background: #fadbe5;
+    color: #2052eb;
   }
 
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid #2052eb;
     outline-offset: 2px;
   }
 }
 
 @layer components {
-  .tool-card {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-line);
-    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px -16px rgba(16, 24, 40, 0.12);
+  .weav-display {
+    font-family: var(--font-display);
+    font-weight: 500;
+    line-height: 1.07;
+    letter-spacing: -0.052em;
+  }
+
+  .weav-subhead {
+    font-family: var(--font-display);
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: -0.038em;
+  }
+
+  .weav-card {
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.04), 0 2px 6px rgba(0, 0, 0, 0.03);
+  }
+
+  .weav-stage-shadow {
+    box-shadow:
+      0 40px 120px rgba(0, 0, 0, 0.12),
+      0 14px 40px rgba(0, 0, 0, 0.07),
+      0 4px 12px rgba(0, 0, 0, 0.04);
+  }
+
+  .weav-halo-input {
+    box-shadow: inset 0 0 0 2px #ffffff, 0 0 22px rgba(255, 255, 255, 0.55);
+  }
+
+  .weav-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 9999px;
+    padding: 5px 13px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    border: 1px solid rgba(38, 35, 32, 0.16);
+    color: #262320;
   }
 }
 
+/* Signature repeating interlocking woven ribbon divider */
+.woven-ribbon {
+  height: 76px;
+  width: 100%;
+  background-repeat: repeat-x;
+  background-size: 76px 76px;
+  background-position: center;
+}
+
+/* Syntax highlight tokens inside dark espresso code viewer */
 .tok-kw { color: #93c5fd; }
-.tok-type { color: #5eead4; }
-.tok-str { color: #86efac; }
-.tok-num { color: #fde68a; }
-.tok-meta { color: #fca5a5; }
-.tok-cmt { color: #64748b; font-style: italic; }
+.tok-type { color: #fadbe5; }
+.tok-str { color: #bff3a5; }
+.tok-num { color: #f7dbc3; }
+.tok-meta { color: #a5f0f3; }
+.tok-cmt { color: #8c8882; font-style: italic; }
 
 @media print {
   .no-print { display: none !important; }

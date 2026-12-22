@@ -1,8 +1,6 @@
 import { useId } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 
-/* Toned-down version of portfolio JellyRadio:
-   Clean sliding segmented pill using Framer Motion shared layoutId. */
 export default function SegmentedPill({ options, value, onChange, ariaLabel = 'Options', className = '' }) {
   const uid = useId();
   const reduced = useReducedMotion();
@@ -12,7 +10,7 @@ export default function SegmentedPill({ options, value, onChange, ariaLabel = 'O
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={`inline-flex items-center rounded-xl border border-line bg-muted p-1 ${className}`}
+      className={`inline-flex items-center rounded-xl border border-hairline bg-stone-soft p-1 ${className}`}
     >
       {options.map((opt) => {
         const active = value === opt.value;
@@ -23,15 +21,15 @@ export default function SegmentedPill({ options, value, onChange, ariaLabel = 'O
             role="tab"
             aria-selected={active}
             onClick={() => onChange(opt.value)}
-            className={`relative rounded-lg px-3.5 py-1.5 text-[13px] font-medium transition-colors whitespace-nowrap ${
-              active ? 'text-ink' : 'text-ink-2 hover:text-ink'
+            className={`relative rounded-[9px] px-3.5 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors ${
+              active ? 'text-white' : 'text-espresso-muted hover:text-espresso'
             }`}
           >
             {active && (
               <motion.span
                 layoutId={`${uid}-active`}
                 transition={transition}
-                className="absolute inset-0 rounded-lg border border-line/80 bg-surface shadow-[0_1px_2px_rgba(16,24,40,0.06)]"
+                className="absolute inset-0 rounded-[9px] bg-cobalt"
               />
             )}
             <span className="relative z-10 inline-flex items-center gap-1.5">{opt.label}</span>

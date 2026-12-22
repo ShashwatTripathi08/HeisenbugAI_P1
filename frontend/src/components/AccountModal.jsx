@@ -31,32 +31,32 @@ export default function AccountModal({ open, onClose }) {
             initial={{ opacity: 0, scale: 0.97, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 8 }}
-            className="tool-card w-full max-w-sm rounded-2xl p-6"
+            className="weav-card w-full max-w-sm p-6 text-espresso"
           >
             <div className="mb-4 flex items-start justify-between">
               <div>
-                <h2 className="text-[18px] font-semibold text-ink">
+                <h2 className="font-display text-[20px] font-medium tracking-[-0.025em] text-espresso">
                   {mode === 'signin' ? 'Sign in' : 'Create account'}
                 </h2>
-                <p className="mt-0.5 text-[13px] text-ink-3">Sync scans across devices (coming with backend).</p>
+                <p className="mt-0.5 text-[13px] text-espresso-muted">Sync scans across devices (backend next).</p>
               </div>
-              <button type="button" onClick={onClose} className="rounded-lg p-1 text-ink-3 hover:bg-muted hover:text-ink" aria-label="Close">
+              <button type="button" onClick={onClose} className="rounded-lg p-1 text-espresso-muted hover:bg-stone-soft hover:text-espresso" aria-label="Close">
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="mb-4 grid grid-cols-2 rounded-xl bg-muted p-1">
+            <div className="mb-4 grid grid-cols-2 rounded-xl bg-stone-soft p-1">
               <button
                 type="button"
                 onClick={() => { setMode('signin'); setNote(''); }}
-                className={`rounded-lg py-1.5 text-[13px] font-medium ${mode === 'signin' ? 'bg-surface text-ink shadow-xs' : 'text-ink-2'}`}
+                className={`rounded-lg py-1.5 text-[13px] font-medium ${mode === 'signin' ? 'bg-white text-espresso shadow-xs' : 'text-espresso-muted'}`}
               >
                 Sign in
               </button>
               <button
                 type="button"
                 onClick={() => { setMode('signup'); setNote(''); }}
-                className={`rounded-lg py-1.5 text-[13px] font-medium ${mode === 'signup' ? 'bg-surface text-ink shadow-xs' : 'text-ink-2'}`}
+                className={`rounded-lg py-1.5 text-[13px] font-medium ${mode === 'signup' ? 'bg-white text-espresso shadow-xs' : 'text-espresso-muted'}`}
               >
                 Sign up
               </button>
@@ -73,20 +73,20 @@ export default function AccountModal({ open, onClose }) {
                 type="email"
                 required
                 placeholder="Email address"
-                className="h-10 w-full rounded-xl border border-line bg-canvas px-3 text-[13.5px] outline-none focus:border-accent"
+                className="h-10 w-full rounded-[10px] border border-hairline bg-stone-soft px-3 text-[13.5px] text-espresso outline-none focus:border-cobalt"
               />
               <input
                 type="password"
                 required
                 placeholder="Password"
-                className="h-10 w-full rounded-xl border border-line bg-canvas px-3 text-[13.5px] outline-none focus:border-accent"
+                className="h-10 w-full rounded-[10px] border border-hairline bg-stone-soft px-3 text-[13.5px] text-espresso outline-none focus:border-cobalt"
               />
-              <button type="submit" className="h-10 w-full rounded-xl bg-accent text-[13.5px] font-medium text-white hover:bg-accent-hover">
+              <button type="submit" className="h-10 w-full rounded-[10px] bg-cobalt text-[13.5px] font-medium text-white hover:bg-cobalt-dark">
                 {mode === 'signin' ? 'Continue' : 'Create account'}
               </button>
             </form>
 
-            {note && <p className="mt-3 text-[12.5px] text-ink-2">{note}</p>}
+            {note && <p className="mt-3 text-[12.5px] text-espresso-muted">{note}</p>}
           </motion.div>
         </motion.div>
       )}

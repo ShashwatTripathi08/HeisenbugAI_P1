@@ -42,13 +42,13 @@ export default function TutorialTour({ open, onClose, onOpenKeyGuide }) {
       setRect(null);
       return;
     }
-    el.scrollIntoView({ behavior: 'auto', block: 'center' });
+    el.scrollIntoView({ behavior: 'instant', block: index === 3 ? 'start' : 'center' });
     const update = () => {
       const r = el.getBoundingClientRect();
       setRect({ top: r.top, left: r.left, width: r.width, height: r.height });
     };
     requestAnimationFrame(update);
-    window.setTimeout(update, 180);
+    window.setTimeout(update, 120);
   }, [index]);
 
   useEffect(() => {
@@ -112,10 +112,10 @@ export default function TutorialTour({ open, onClose, onOpenKeyGuide }) {
               height: rect.height + pad * 2,
             }}
             transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-            className="pointer-events-none fixed rounded-2xl border-2 border-accent shadow-[0_0_0_9999px_rgba(15,23,42,0.5)]"
+            className={`pointer-events-none fixed rounded-2xl border-2 ${index === 3 ? 'border-blush' : 'border-cobalt'} shadow-[0_0_0_9999px_rgba(38,35,32,0.52)]`}
           />
         ) : (
-          <div className="pointer-events-none fixed inset-0 bg-slate-950/50" />
+          <div className="pointer-events-none fixed inset-0 bg-espresso/50" />
         )}
 
         {/* Gliding explanation card */}
@@ -123,22 +123,22 @@ export default function TutorialTour({ open, onClose, onOpenKeyGuide }) {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, top: cardTop, left: cardLeft, width: cardWidth, y: 0 }}
           transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-          className="tool-card fixed z-10 rounded-2xl p-5"
+          className="weav-card fixed z-10 p-5 text-espresso"
         >
           <div className="mb-2 flex items-center justify-between">
-            <span className="font-mono text-[11px] font-medium text-accent">Step {step.step}</span>
+            <span className="font-mono text-[11px] font-medium text-cobalt">Step {step.step}</span>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-1 text-ink-3 hover:bg-muted hover:text-ink"
+              className="rounded-lg p-1 text-espresso-muted hover:bg-stone-soft hover:text-espresso"
               aria-label="Close tutorial"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
-          <h3 className="text-[16px] font-semibold text-ink">{step.title}</h3>
-          <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-2">{step.body}</p>
+          <h3 className="font-display text-[17px] font-medium tracking-[-0.02em] text-espresso">{step.title}</h3>
+          <p className="mt-1.5 text-[13.5px] leading-relaxed text-espresso-muted">{step.body}</p>
 
           {step.hasKeyLink && (
             <button
@@ -147,13 +147,13 @@ export default function TutorialTour({ open, onClose, onOpenKeyGuide }) {
                 onClose();
                 onOpenKeyGuide();
               }}
-              className="mt-3 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-accent hover:underline"
+              className="mt-3 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-cobalt hover:underline"
             >
               <KeyRound className="h-3.5 w-3.5" /> How do I create a Gemini API key?
             </button>
           )}
 
-          <div className="mt-5 flex items-center justify-between border-t border-line pt-3.5">
+          <div className="mt-5 flex items-center justify-between border-t border-hairline pt-3.5">
             <div className="flex items-center gap-1.5">
               {STEPS.map((_, i) => (
                 <button
@@ -162,7 +162,7 @@ export default function TutorialTour({ open, onClose, onOpenKeyGuide }) {
                   onClick={() => setIndex(i)}
                   aria-label={`Go to step ${i + 1}`}
                   className={`h-1.5 rounded-full transition-all ${
-                    i === index ? 'w-5 bg-accent' : 'w-1.5 bg-line-strong'
+                    i === index ? 'w-5 bg-cobalt' : 'w-1.5 bg-espresso/20'
                   }`}
                 />
               ))}
@@ -173,7 +173,7 @@ export default function TutorialTour({ open, onClose, onOpenKeyGuide }) {
                 <button
                   type="button"
                   onClick={() => setIndex((i) => i - 1)}
-                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-line px-2.5 text-[12.5px] font-medium text-ink-2 hover:bg-muted"
+                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-hairline px-2.5 text-[12.5px] font-medium text-espresso hover:bg-stone-soft"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" /> Back
                 </button>
@@ -184,7 +184,7 @@ export default function TutorialTour({ open, onClose, onOpenKeyGuide }) {
                   if (index < STEPS.length - 1) setIndex((i) => i + 1);
                   else onClose();
                 }}
-                className="inline-flex h-8 items-center gap-1 rounded-lg bg-accent px-3 text-[12.5px] font-medium text-white hover:bg-accent-hover"
+                className="inline-flex h-8 items-center gap-1 rounded-lg bg-cobalt px-3 text-[12.5px] font-medium text-white hover:bg-cobalt-dark"
               >
                 {index < STEPS.length - 1 ? (
                   <>Next <ArrowRight className="h-3.5 w-3.5" /></>
