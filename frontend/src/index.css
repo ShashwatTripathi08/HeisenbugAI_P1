@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+/* ============================================================================
+   HEISENBUG — Clean Editorial Tool System (Tailwind CSS v4)
+   Calm, spacious, zero clutter. Inspired by Adobe Acrobat & modern doc tools.
+   ============================================================================ */
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-muted: var(--bg-muted);
+  --color-line: var(--border-line);
+  --color-line-strong: var(--border-strong);
+
+  --color-ink: var(--ink-primary);
+  --color-ink-2: var(--ink-secondary);
+  --color-ink-3: var(--ink-tertiary);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-code-bg: var(--code-bg);
+}
+
+:root {
+  color-scheme: light;
+  --bg-canvas: #f7f8fa;
+  --bg-surface: #ffffff;
+  --bg-muted: #f1f3f6;
+  --border-line: #e4e7ec;
+  --border-strong: #cdd3dd;
+
+  --ink-primary: #101828;
+  --ink-secondary: #475467;
+  --ink-tertiary: #667085;
+
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-soft: #eff6ff;
+
+  --ok: #047857;
+  --ok-soft: #ecfdf5;
+  --danger: #be123c;
+  --danger-soft: #fff1f2;
+
+  --code-bg: #0f172a;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #0f1115;
+  --bg-surface: #161920;
+  --bg-muted: #1e222b;
+  --border-line: #282d39;
+  --border-strong: #394050;
+
+  --ink-primary: #f3f4f6;
+  --ink-secondary: #a1a9b8;
+  --ink-tertiary: #747d8e;
+
+  --accent: #3b82f6;
+  --accent-hover: #60a5fa;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+
+  --ok: #34d399;
+  --ok-soft: rgba(16, 185, 129, 0.14);
+  --danger: #fb7185;
+  --danger-soft: rgba(244, 63, 94, 0.14);
+
+  --code-bg: #0b0d12;
+}
+
+@layer base {
+  html {
+    background: var(--bg-canvas);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.6;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .tool-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-line);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px -16px rgba(16, 24, 40, 0.12);
+  }
+}
+
+.tok-kw { color: #93c5fd; }
+.tok-type { color: #5eead4; }
+.tok-str { color: #86efac; }
+.tok-num { color: #fde68a; }
+.tok-meta { color: #fca5a5; }
+.tok-cmt { color: #64748b; font-style: italic; }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+}
