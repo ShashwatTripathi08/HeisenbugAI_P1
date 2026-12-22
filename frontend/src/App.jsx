@@ -11,7 +11,6 @@ import WhyUs from './pages/WhyUs.jsx';
 import { SAMPLES } from './data/samples.js';
 
 const STORAGE_SCANS = 'hb_weav_scans';
-const STORAGE_SEARCHES = 'hb_weav_searches';
 const STORAGE_KEY = 'hb_weav_apikey';
 
 function seedScans() {
@@ -19,13 +18,6 @@ function seedScans() {
     { ...SAMPLES['c-pointers'], runId: 's-1', timestamp: 'Today, 14:12', apiKeyUsed: 'AIza…9f2K' },
     { ...SAMPLES['java-oop'], runId: 's-2', timestamp: 'Yesterday, 21:05', apiKeyUsed: 'AQ.x…4m1P' },
     { ...SAMPLES['python-recursion'], runId: 's-3', timestamp: 'Dec 19, 18:40', apiKeyUsed: 'AIza…9f2K' },
-  ];
-}
-
-function seedSearches() {
-  return [
-    { term: 'pointers', when: 'Today' },
-    { term: 'Java', when: 'Yesterday' },
   ];
 }
 
@@ -40,12 +32,6 @@ export default function App() {
       return raw ? JSON.parse(raw) : seedScans();
     } catch { return seedScans(); }
   });
-  const [searchHistory, setSearchHistory] = useState(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_SEARCHES);
-      return raw ? JSON.parse(raw) : seedSearches();
-    } catch { return seedSearches(); }
-  });
   const [reopenedResult, setReopenedResult] = useState(null);
   const [tourOpen, setTourOpen] = useState(false);
   const [keyGuideOpen, setKeyGuideOpen] = useState(false);
@@ -55,10 +41,6 @@ export default function App() {
   useEffect(() => {
     try { localStorage.setItem(STORAGE_SCANS, JSON.stringify(scans.slice(0, 40))); } catch {}
   }, [scans]);
-
-  useEffect(() => {
-    try { localStorage.setItem(STORAGE_SEARCHES, JSON.stringify(searchHistory.slice(0, 20))); } catch {}
-  }, [searchHistory]);
 
   useEffect(() => {
     try {
@@ -91,13 +73,6 @@ export default function App() {
   const handleStartTutorial = () => {
     if (page !== 'tool') setPage('tool');
     window.setTimeout(() => setTourOpen(true), 120);
-  };
-
-  const handleAddSearch = (term) => {
-    setSearchHistory((prev) => [
-      { term, when: 'Just now' },
-      ...prev.filter((item) => item.term.toLowerCase() !== term.toLowerCase()),
-    ]);
   };
 
   return (
@@ -194,10 +169,7 @@ export default function App() {
           <motion.div key="history" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
             <PersonalHistory
               scans={scans}
-              searchHistory={searchHistory}
               activeKeyMasked={activeKeyMasked}
-              onAddSearch={handleAddSearch}
-              onClearSearches={() => { setSearchHistory([]); showToast('Cleared search history'); }}
               onOpenScan={(scan) => {
                 setReopenedResult(scan);
                 go('tool');
@@ -241,11 +213,11 @@ export default function App() {
               </button>
             </div>
 
-            {/* 4-column footer matching weav.com */}
+            {/* 4-column footer matching weav.com with enlarged BrandLogo */}
             <div className="grid grid-cols-2 gap-10 py-12 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
               <div className="col-span-2 md:col-span-1">
-                <BrandLogo tone="dark" size={22} />
-                <p className="mt-3 max-w-[28ch] text-[13.5px] leading-relaxed text-espresso-muted">
+                <BrandLogo tone="dark" size={34} wordClass="text-[28px]" />
+                <p className="mt-3.5 max-w-[28ch] text-[13.5px] leading-relaxed text-espresso-muted">
                   Clean, copy-ready notes from scanned engineering PDFs.
                 </p>
               </div>
@@ -280,7 +252,7 @@ export default function App() {
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline pr-14 pt-6 text-[13px] text-espresso-muted">
               <span>Built by Shashwat Tripathi</span>
-              <span>© 2026 Heisenbug · Ziro.Digital Hackathon</span>
+              <span>© 2026 Heisenbug</span>
             </div>
           </div>
         </footer>

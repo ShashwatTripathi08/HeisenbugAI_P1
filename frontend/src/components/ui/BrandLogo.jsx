@@ -1,4 +1,4 @@
-export default function BrandLogo({ tone = 'light', size = 24, showWord = true }) {
+export default function BrandLogo({ tone = 'light', size = 24, wordClass = 'text-[20px]', showWord = true }) {
   const stroke = tone === 'light' ? '#ffffff' : tone === 'cobalt' ? '#2052eb' : '#262320';
   const wordColor = tone === 'light' ? 'text-white' : tone === 'cobalt' ? 'text-cobalt' : 'text-espresso';
 
@@ -22,7 +22,9 @@ export default function BrandLogo({ tone = 'light', size = 24, showWord = true }
         </g>
       </svg>
       {showWord && (
-        <span className={`font-display text-[20px] font-semibold tracking-[-0.045em] leading-none ${wordColor}`}>
+        <span
+          className={`font-logo font-semibold tracking-[-0.045em] leading-none ${wordClass} ${wordColor}`}
+        >
           heisenbug
         </span>
       )}

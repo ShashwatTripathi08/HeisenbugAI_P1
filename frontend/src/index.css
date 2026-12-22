@@ -2,14 +2,16 @@
 
 /* ============================================================================
    HEISENBUG — WEAV-INSPIRED COLOR-BLOCKED FRAMEWORK (Tailwind CSS v4)
-   Exact tonal rhythm: Cobalt #2052eb · Blush #fadbe5 · Stone #e7e7e2
-                       Espresso #262320 · Pure White #ffffff
+   Palette: Cobalt #2052eb · Blush #fadbe5 · Stone #e7e7e2 · Espresso #262320
+   Type: Plus Jakarta Sans (titles) · Inter (body) · JetBrains Mono (code)
+         Inter Tight reserved solely for the BrandLogo wordmark
    ============================================================================ */
 
 @theme {
-  --font-display: "Inter Tight", "Inter", system-ui, sans-serif;
-  --font-sans: "Inter Tight", "Inter", system-ui, -apple-system, sans-serif;
-  --font-mono: "Fragment Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-logo: "Inter Tight", "Inter", system-ui, sans-serif;
 
   --color-cobalt: #2052eb;
   --color-cobalt-dark: #1942c2;
@@ -38,7 +40,7 @@
     color: #262320;
     font-family: var(--font-sans);
     font-size: 16px;
-    line-height: 1.45;
+    line-height: 1.5;
     overflow-x: hidden;
   }
 
@@ -56,16 +58,16 @@
 @layer components {
   .weav-display {
     font-family: var(--font-display);
-    font-weight: 500;
-    line-height: 1.07;
-    letter-spacing: -0.052em;
+    font-weight: 600;
+    line-height: 1.09;
+    letter-spacing: -0.036em;
   }
 
   .weav-subhead {
     font-family: var(--font-display);
-    font-weight: 500;
-    line-height: 1.12;
-    letter-spacing: -0.038em;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.028em;
   }
 
   .weav-card {
@@ -91,21 +93,12 @@
     gap: 6px;
     border-radius: 9999px;
     padding: 5px 13px;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 500;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.005em;
     border: 1px solid rgba(38, 35, 32, 0.16);
     color: #262320;
   }
-}
-
-/* Signature repeating interlocking woven ribbon divider */
-.woven-ribbon {
-  height: 76px;
-  width: 100%;
-  background-repeat: repeat-x;
-  background-size: 76px 76px;
-  background-position: center;
 }
 
 /* Syntax highlight tokens inside dark espresso code viewer */

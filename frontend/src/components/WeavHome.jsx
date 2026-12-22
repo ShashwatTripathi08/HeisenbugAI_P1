@@ -211,8 +211,8 @@ export default function WeavHome({
         </div>
       </section>
 
-      {/* Interlocking Woven Divider: Cobalt → Blush */}
-      <WovenDivider topColor="#2052eb" bottomColor="#fadbe5" />
+      {/* Translucent Overlapping Wave: Cobalt → Blush */}
+      <WovenDivider topColor="#2052eb" bottomColor="#fadbe5" accentColor="#262320" variant={0} />
 
       {/* ================================================================
           BAND 2: BLUSH PINK SUPPORT STRIP & MAIN INTERACTIVE STUDIO
@@ -471,8 +471,8 @@ export default function WeavHome({
         </div>
       </section>
 
-      {/* Woven Divider: Blush → Warm Stone */}
-      <WovenDivider topColor="#fadbe5" bottomColor="#e7e7e2" />
+      {/* Translucent Overlapping Wave: Blush → Warm Stone */}
+      <WovenDivider topColor="#fadbe5" bottomColor="#e7e7e2" accentColor="#2052eb" variant={1} />
 
       {/* ================================================================
           BAND 3: WARM STONE — Weav-style Interactive Accordion Showcase
@@ -544,8 +544,8 @@ export default function WeavHome({
         </div>
       </section>
 
-      {/* Woven Divider: Stone → Cobalt */}
-      <WovenDivider topColor="#e7e7e2" bottomColor="#2052eb" />
+      {/* Translucent Overlapping Wave: Stone → Cobalt */}
+      <WovenDivider topColor="#e7e7e2" bottomColor="#2052eb" accentColor="#fadbe5" variant={0} />
 
       {/* ================================================================
           BAND 4: DARK ESPRESSO ROUNDED-TOP — Sole Creator + API Key Card
@@ -560,8 +560,8 @@ export default function WeavHome({
               <h2 className="weav-subhead text-[clamp(2rem,3.6vw,2.9rem)] text-white">
                 Made by Shashwat Tripathi. Runs on your Gemini key.
               </h2>
-              <p className="max-w-[46ch] text-[16px] font-light leading-relaxed text-white/75">
-                First-year CSE (AI &amp; ML) student. Started on an iPad during the Ziro.Digital Hackathon 2026 so engineering students stop losing time to blurry textbook scans.
+              <p className="max-w-[46ch] text-[16px] font-normal leading-relaxed text-white/75">
+                First-year CSE (AI &amp; ML) student building practical tools on an iPad in cloud dev environments so engineering students stop losing time to blurry textbook scans.
               </p>
               <div className="flex flex-wrap gap-3 pt-1">
                 <a

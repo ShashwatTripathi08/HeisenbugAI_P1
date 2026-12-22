@@ -22,7 +22,7 @@ export default function WhyUs({ onGoTool }) {
         </div>
       </section>
 
-      <WovenDivider topColor="#2052eb" bottomColor="#fadbe5" />
+      <WovenDivider topColor="#2052eb" bottomColor="#fadbe5" accentColor="#262320" variant={0} />
 
       <section className="bg-blush px-5 py-16 text-espresso sm:px-10 lg:px-16">
         <div className="mx-auto grid max-w-[1040px] grid-cols-1 gap-5 sm:grid-cols-3">
@@ -37,7 +37,7 @@ export default function WhyUs({ onGoTool }) {
                 <span className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-cobalt text-white">
                   <Icon className="h-4.5 w-4.5" />
                 </span>
-                <h2 className="font-display text-[20px] font-medium tracking-[-0.025em] text-espresso">{item.title}</h2>
+                <h2 className="font-display text-[20px] font-semibold tracking-[-0.025em] text-espresso">{item.title}</h2>
                 <p className="mt-2 text-[14.5px] leading-relaxed text-espresso-muted">{item.desc}</p>
               </SoftTiltCard>
             );
@@ -45,7 +45,7 @@ export default function WhyUs({ onGoTool }) {
         </div>
       </section>
 
-      <WovenDivider topColor="#fadbe5" bottomColor="#e7e7e2" />
+      <WovenDivider topColor="#fadbe5" bottomColor="#e7e7e2" accentColor="#2052eb" variant={1} />
 
       {/* Sole Creator Pass */}
       <section className="bg-stone-bg px-5 py-16 sm:px-10 lg:px-16">
@@ -59,7 +59,7 @@ export default function WhyUs({ onGoTool }) {
                     <BrandLogo tone="light" size={26} showWord={false} />
                   </span>
                   <div>
-                    <h2 className="font-display text-[26px] font-medium tracking-[-0.03em] text-espresso">
+                    <h2 className="font-display text-[26px] font-semibold tracking-[-0.03em] text-espresso">
                       Shashwat Tripathi
                     </h2>
                     <p className="text-[13.5px] font-medium text-cobalt">
@@ -68,12 +68,12 @@ export default function WhyUs({ onGoTool }) {
                   </div>
                 </div>
                 <p className="max-w-[56ch] text-[15px] leading-relaxed text-espresso-muted">
-                  I built Heisenbug during the Ziro.Digital Agentic AI Hackathon 2026 on an iPad using cloud dev environments—because staring at blurry textbook scans to tell a colon from a semicolon was wasting hours.
+                  I built Heisenbug on an iPad using cloud dev environments because staring at blurry textbook scans to tell a colon from a semicolon was wasting hours.
                 </p>
               </div>
 
               <div className="flex shrink-0 flex-col items-start gap-2 rounded-xl border border-hairline bg-stone-soft px-4 py-3 sm:items-end">
-                <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-espresso-muted">HB-2026 · SOLO</span>
+                <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-espresso-muted">SOLO BUILDER</span>
                 <svg viewBox="0 0 80 20" className="h-5 w-20 text-espresso" aria-hidden="true">
                   {BARCODE.map((w, i) => (
                     <rect key={i} x={i * 4} y="0" width={Math.min(2.6, w * 0.85)} height="20" fill="currentColor" opacity={i % 2 ? 0.45 : 0.8} />
