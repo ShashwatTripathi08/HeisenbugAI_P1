@@ -40,9 +40,9 @@ const SAMPLE_LIST = [
 ].filter(Boolean);
 
 const MODEL_OPTIONS = [
-  { value: 'gemini-2.5-flash', label: 'gemini-2.5-flash (Fast)' },
-  { value: 'gemini-2.5-pro', label: 'gemini-2.5-pro (Highest accuracy)' },
-  { value: 'gemini-2.0-flash', label: 'gemini-2.0-flash (Legacy fast)' },
+  { value: 'gemini-3.5-flash-lite', label: 'gemini-3.5-flash-lite (Fast · Default)' },
+  { value: 'gemini-helium', label: 'gemini-helium (Smartest · Free tier)' },
+  { value: 'gemini-3.8-flash', label: 'gemini-3.8-flash (Balanced · Stable)' },
   { value: 'custom', label: 'Custom model ID…' },
 ];
 
@@ -140,8 +140,12 @@ async function callGeminiVision({ file, apiKey, model, language, profile }) {
     '}',
   ].join('\n');
 
+  const normalizedModel = String(model || 'gemini-3.5-flash-lite')
+    .trim()
+    .replace(/^models\//i, '') || 'gemini-3.5-flash-lite';
+
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-    model
+    normalizedModel
   )}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
 
   const res = await fetch(url, {
@@ -158,6 +162,7 @@ async function callGeminiVision({ file, apiKey, model, language, profile }) {
       ],
       generationConfig: {
         temperature: profile === 'minimal' ? 0.1 : 0.25,
+        maxOutputTokens: 8192,
         responseMimeType: 'application/json',
       },
     }),
@@ -175,7 +180,14 @@ async function callGeminiVision({ file, apiKey, model, language, profile }) {
   }
 
   const data = await res.json();
-  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  const parts = data?.candidates?.[0]?.content?.parts || [];
+  const rawText =
+    parts
+      .filter((p) => !p?.thought && typeof p?.text === 'string')
+      .map((p) => p.text)
+      .join('\n') ||
+    parts.find((p) => typeof p?.text === 'string')?.text ||
+    '';
   const parsed = extractJsonObject(rawText);
 
   return {
@@ -215,7 +227,7 @@ export default function ToolPage({
   const [dragOver, setDragOver] = useState(false);
   const [showKey, setShowKey] = useState(false);
 
-  const [modelPreset, setModelPreset] = useState('gemini-2.5-flash');
+  const [modelPreset, setModelPreset] = useState('gemini-3.5-flash-lite');
   const [customModel, setCustomModel] = useState('');
   const [language, setLanguage] = useState('auto');
   const [profile, setProfile] = useState('standard');
@@ -240,7 +252,9 @@ export default function ToolPage({
   const [flashFlipped, setFlashFlipped] = useState(false);
 
   const effectiveModel =
-    modelPreset === 'custom' ? customModel.trim() || 'gemini-2.5-flash' : modelPreset;
+    modelPreset === 'custom'
+      ? customModel.trim().replace(/^models\//i, '') || 'gemini-3.5-flash-lite'
+      : modelPreset;
 
   // Clean up object URLs for image previews
   useEffect(() => {
@@ -709,7 +723,7 @@ export default function ToolPage({
                     type="text"
                     value={customModel}
                     onChange={(e) => setCustomModel(e.target.value)}
-                    placeholder="Enter Gemini model ID (e.g. gemini-2.5-flash-lite)"
+                    placeholder="Enter Gemini model ID (e.g. gemini-3.6-flash)"
                     aria-label="Custom Gemini model ID"
                     className="h-10 w-full rounded-[11px] border border-hairline bg-stone-soft px-3 font-mono text-[12.5px] text-espresso outline-none focus:border-cobalt"
                   />
