@@ -10,3 +10,5 @@ export { GlareHover } from './GlareHover.jsx';
 export { Magnet } from './Magnet.jsx';
 export { TiltedCard } from './TiltedCard.jsx';
 export { Squares } from './Squares.jsx';
+export { HeroTexture } from './HeroTexture.jsx';
+export { LogoLoader } from './LogoLoader.jsx';

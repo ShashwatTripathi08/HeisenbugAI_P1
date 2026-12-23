@@ -145,13 +145,13 @@ export default function CheatSheetsPage({ onToast, onOpenInDiff }) {
       <section className="no-print bg-cobalt px-5 pb-12 pt-12 text-white sm:px-10 lg:px-16">
         <div className="mx-auto max-w-[1200px]">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-3.5 py-1 text-[12.5px] font-medium text-blush">
-            <BookOpen className="h-3.5 w-3.5" /> Reference library · {sheets.length} field guides
+            <BookOpen className="h-3.5 w-3.5" /> Study Sheets · {sheets.length} quick guides
           </span>
           <h1 className="weav-display mt-4 max-w-[18ch] text-[clamp(2.25rem,4.5vw,3.5rem)] text-blush">
-            <BlurText text="Engineering Cheat Sheets" delay={35} as="span" />
+            <BlurText text="Study Sheets" delay={35} as="span" />
           </h1>
-          <p className="mt-3 max-w-[58ch] text-[16.5px] font-normal text-white/85">
-            Searchable, syntax-highlighted quick references for C, C++, Java, Python, JavaScript, SQL, and common OCR repair patterns. Open any snippet straight in the Diff Playground.
+          <p className="mt-3 max-w-[56ch] text-[16.5px] font-normal text-white/85">
+            Searchable, syntax-highlighted references for C, C++, Java, Python, JavaScript, SQL, and common scan fixes. Open any snippet directly in Fix &amp; Compare.
           </p>
         </div>
       </section>
@@ -163,7 +163,7 @@ export default function CheatSheetsPage({ onToast, onOpenInDiff }) {
         <div className="mx-auto max-w-[1200px] space-y-4">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             {/* Language filter pills */}
-            <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter cheat sheets by language">
+            <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter study sheets by language">
               {FILTER_LANGS.map((lang) => {
                 const active = selectedLang === lang;
                 return (
@@ -193,7 +193,7 @@ export default function CheatSheetsPage({ onToast, onOpenInDiff }) {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search syntax, pointers, SQL joins…"
-                aria-label="Search cheat sheets"
+                aria-label="Search study sheets"
                 className="w-full bg-transparent text-[13.5px] text-espresso outline-none placeholder:text-espresso-muted"
               />
               {query && (
@@ -212,7 +212,7 @@ export default function CheatSheetsPage({ onToast, onOpenInDiff }) {
           <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-cobalt/80">
             <span>
               Showing <strong className="font-semibold text-cobalt">{filteredSheets.length}</strong> of{' '}
-              {sheets.length} cheat sheets
+              {sheets.length} study sheets
             </span>
             {(selectedLang !== 'All' || query) && (
               <button
@@ -237,7 +237,7 @@ export default function CheatSheetsPage({ onToast, onOpenInDiff }) {
         <div className="mx-auto max-w-[1200px]">
           {filteredSheets.length === 0 ? (
             <div className="weav-card px-6 py-16 text-center">
-              <p className="font-display text-[20px] font-semibold text-espresso">No matching cheat sheets</p>
+              <p className="font-display text-[20px] font-semibold text-espresso">No matching study sheets</p>
               <p className="mt-2 text-[14.5px] text-espresso-muted">
                 Try another keyword or clear your active language filter.
               </p>
@@ -381,7 +381,7 @@ export default function CheatSheetsPage({ onToast, onOpenInDiff }) {
                   <button
                     type="button"
                     onClick={() => setActiveSheet(null)}
-                    aria-label="Close cheat sheet"
+                    aria-label="Close study sheet"
                     className="no-print inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline bg-white text-espresso-muted transition-colors hover:text-espresso"
                   >
                     <X className="h-4 w-4" />
@@ -410,7 +410,7 @@ export default function CheatSheetsPage({ onToast, onOpenInDiff }) {
                       onClick={() => handleOpenInDiff(getFirstSnippet(activeSheet), activeSheet.lang)}
                       className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-cobalt px-3.5 text-[12.5px] font-medium text-white transition-colors hover:bg-cobalt-dark"
                     >
-                      <Sparkles className="h-3.5 w-3.5" /> Test in Diff Playground <ArrowRight className="h-3.5 w-3.5" />
+                      <Sparkles className="h-3.5 w-3.5" /> Open in Fix &amp; Compare <ArrowRight className="h-3.5 w-3.5" />
                     </button>
                   )}
                 </div>
@@ -459,7 +459,7 @@ export default function CheatSheetsPage({ onToast, onOpenInDiff }) {
                                 onClick={() => handleOpenInDiff(sec.code, activeSheet.lang)}
                                 className="inline-flex items-center gap-1 rounded-md bg-blush/15 px-2 py-0.5 text-[11.5px] font-medium text-blush transition-colors hover:bg-blush/25"
                               >
-                                Open in Diff →
+                                Fix &amp; Compare →
                               </button>
                             </div>
                           </div>

@@ -165,19 +165,19 @@ export function healRawOcrText(rawText, language = 'auto') {
     fileSize: `${String(rawText || '').length} chars`,
     pages: 1,
     language: result.language,
-    badge: 'Zero-Key Local',
+    badge: 'Free Mode',
     title: `Live Repair — ${result.language} Snippet`,
-    topic: 'Client-side deterministic OCR syntax normalization',
+    topic: 'In-browser automatic syntax repair',
     summary: result.bugs.length
-      ? `Detected and repaired ${result.bugs.length} OCR syntax defect${result.bugs.length === 1 ? '' : 's'} locally across ${result.stats.fixedLines} line${result.stats.fixedLines === 1 ? '' : 's'}.`
-      : 'No common OCR corruption patterns found — snippet looks clean.',
+      ? `Found and fixed ${result.bugs.length} likely scan error${result.bugs.length === 1 ? '' : 's'} right in your browser across ${result.stats.fixedLines} line${result.stats.fixedLines === 1 ? '' : 's'}.`
+      : 'No common scan errors found — snippet looks clean.',
     duration: '0.02s',
     confidence: `${result.stats.confidence}%`,
     theory: [
       ...result.notes,
       {
-        label: 'Upgrade path',
-        text: 'Switch to Gemini Vision Studio for severely degraded photos, cursive handwriting, or multi-column textbook scans.',
+        label: 'Handwritten notes?',
+        text: 'Switch to API Key Scanner and connect your own free Google Gemini key for messy handwriting, skewed photos, or dense textbook pages.',
       },
     ],
     formulas: [

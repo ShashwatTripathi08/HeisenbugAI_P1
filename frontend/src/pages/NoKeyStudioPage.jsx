@@ -16,7 +16,6 @@ import {
   FileText,
   FileUp,
   Layers,
-  Loader2,
   Lock,
   Printer,
   RefreshCw,
@@ -27,7 +26,6 @@ import {
   Sparkles,
   Trash2,
   Upload,
-  WifiOff,
   Zap,
 } from 'lucide-react';
 import {
@@ -39,7 +37,7 @@ import {
   runBrowserOcr,
 } from '../utils/offlineEngine.js';
 import { buildHtmlExport, buildMarkdown, highlightCode } from '../utils/syntaxHealer.js';
-import { AnimatedContent, BlurText, DecryptedText, SpotlightCard } from '../components/reactbits';
+import { AnimatedContent, BlurText, LogoLoader, SpotlightCard } from '../components/reactbits';
 import WovenDivider from '../components/ui/WovenDivider.jsx';
 import SegmentedPill from '../components/ui/SegmentedPill.jsx';
 import CodeDiffViewer from '../components/studio/CodeDiffViewer.jsx';
@@ -179,8 +177,8 @@ function buildResultObject({
       ? extractedNotes.notes
       : [
           {
-            label: 'Deterministic local pass',
-            text: 'Repaired using offline browser grammar rules with zero external network uploads.',
+            label: 'Built-in browser check',
+            text: 'Fixed right inside your browser using built-in syntax rules — your file stays private on your device.',
           },
         ];
 
@@ -207,13 +205,13 @@ function buildResultObject({
     flashcards = [
       {
         tag: lang,
-        q: `How many OCR defects were flagged in ${fileName}?`,
-        a: `${bugs.length} defect${bugs.length === 1 ? '' : 's'} detected and repaired locally across ${normalizedRaw.split('\n').length} lines.`,
+        q: `How many formatting or syntax glitches were fixed in ${fileName}?`,
+        a: `${bugs.length} fix${bugs.length === 1 ? '' : 'es'} detected and cleaned right in your browser across ${normalizedRaw.split('\n').length} lines.`,
       },
       {
         tag: 'Privacy',
         q: 'Where was this code processed?',
-        a: '100% locally inside your browser using deterministic syntax rules — zero bytes were uploaded to any server.',
+        a: 'Right inside your browser on your own device — your code and files are never uploaded to any server.',
       },
     ];
   }
@@ -247,14 +245,14 @@ function buildResultObject({
 
   const modeLabel =
     ocrMode === 'pdf-text'
-      ? 'PDF.js Text Layer'
+      ? 'PDF Text Reader'
       : ocrMode === 'pdf-ocr'
-      ? 'PDF.js + Tesseract OCR'
+      ? 'PDF Page Scanner'
       : ocrMode === 'image-ocr'
-      ? 'Tesseract.js WASM OCR'
+      ? 'Image Text Scanner'
       : ocrMode === 'sample'
-      ? 'Sample Preset'
-      : 'Local Rule Engine';
+      ? 'Sample Snippet'
+      : 'Built-in Code Fixer';
 
   return {
     id: `local-${Date.now()}`,
@@ -262,13 +260,13 @@ function buildResultObject({
     fileSize: fileSize || `${normalizedRaw.length} chars`,
     pages,
     language: lang,
-    badge: 'No key (Local)',
+    badge: 'Free Mode',
     modeLabel,
-    title: titleOverride || `Local Repair — ${lang} (${fileName || 'Snippet'})`,
-    topic: `Offline ${modeLabel} + deterministic syntax healing`,
+    title: titleOverride || `Free Scan — ${lang} (${fileName || 'Snippet'})`,
+    topic: `Browser ${modeLabel} + automatic syntax cleanup`,
     summary: bugs.length
-      ? `Repaired ${bugs.length} OCR defect${bugs.length === 1 ? '' : 's'} across ${healed?.stats?.fixedLines ?? bugs.length} line${(healed?.stats?.fixedLines ?? bugs.length) === 1 ? '' : 's'} locally using ${modeLabel}.`
-      : `Scanned ${healed?.stats?.totalLines ?? normalizedRaw.split('\n').length} lines cleanly with ${modeLabel} — no common OCR defects triggered.`,
+      ? `Cleaned ${bugs.length} scan error${bugs.length === 1 ? '' : 's'} across ${healed?.stats?.fixedLines ?? bugs.length} line${(healed?.stats?.fixedLines ?? bugs.length) === 1 ? '' : 's'} right in your browser using ${modeLabel}.`
+      : `Checked ${healed?.stats?.totalLines ?? normalizedRaw.split('\n').length} lines cleanly with ${modeLabel} — no common scan glitches found.`,
     duration: typeof durationSec === 'number' ? `${durationSec.toFixed(2)}s` : '0.03s',
     confidence: confidenceStr,
     stats: healed?.stats || {
@@ -463,7 +461,7 @@ export default function NoKeyStudioPage({ onRunComplete, onToast, onNavigate }) 
     (nextResult, switchTab = null, scrollToOutput = false) => {
       setResult(nextResult);
       if (switchTab) setActiveTab(switchTab);
-      if (onRunComplete) onRunComplete(nextResult, 'No key (Local)');
+      if (onRunComplete) onRunComplete(nextResult, 'Free Mode');
       if (scrollToOutput) {
         window.setTimeout(() => {
           outputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -496,7 +494,7 @@ export default function NoKeyStudioPage({ onRunComplete, onToast, onNavigate }) 
     if (!selectedFile || running) return;
     setRunning(true);
     setOcrError(null);
-    setProgress({ stage: 'starting', pct: 4, message: 'Initializing local browser engine…', page: null, totalPages: null });
+    setProgress({ stage: 'starting', pct: 4, message: 'Starting browser scanner…', page: null, totalPages: null });
     const startedAt = performance.now();
 
     try {
@@ -516,7 +514,7 @@ export default function NoKeyStudioPage({ onRunComplete, onToast, onNavigate }) 
           setProgress({
             stage: info.stage || 'processing',
             pct,
-            message: info.message || 'Scanning locally in your browser…',
+            message: info.message || 'Scanning right in your browser…',
             page: info.page ?? (pageMatch ? Number(pageMatch[1]) : null),
             totalPages: info.totalPages ?? info.pages ?? (pageMatch ? Number(pageMatch[2]) : null),
           });
@@ -544,7 +542,7 @@ export default function NoKeyStudioPage({ onRunComplete, onToast, onNavigate }) 
 
       if (!rawText.trim()) {
         throw new Error(
-          'No readable text could be extracted from this file. Try a higher-contrast image, crop closer to the code, or switch to Gemini AI Studio for handwritten pages.'
+          'No readable text could be pulled from this file. Try a sharper crop, or switch to API Key Scanner for messy handwritten notes.'
         );
       }
 
@@ -565,13 +563,13 @@ export default function NoKeyStudioPage({ onRunComplete, onToast, onNavigate }) 
         nextResult.summary = `${nextResult.summary} (${ocrOutput.warnings[0]})`;
       }
 
-      setProgress({ stage: 'done', pct: 100, message: 'Complete — saved locally to History.', page: pageCount, totalPages: pageCount });
+      setProgress({ stage: 'done', pct: 100, message: 'Done — saved to My Scans.', page: pageCount, totalPages: pageCount });
       commitResult(nextResult, 'diff', true);
-      notify(`Healed ${nextResult.bugs.length} defects locally · Saved to History`);
+      notify(`Fixed ${nextResult.bugs.length} issues · Saved to My Scans`);
     } catch (err) {
-      const msg = err?.message || 'Local OCR failed. Try pasting the code text directly or switching to Gemini AI Studio.';
+      const msg = err?.message || 'Could not scan that file. Try pasting the text directly or switching to API Key Scanner.';
       setOcrError(msg);
-      notify('Local OCR error — see details');
+      notify('Scan stopped — see details');
     } finally {
       setRunning(false);
     }
@@ -579,7 +577,7 @@ export default function NoKeyStudioPage({ onRunComplete, onToast, onNavigate }) 
 
   const handleRunPaste = () => {
     if (!pasteCode.trim()) {
-      notify('Paste some broken OCR code first');
+      notify('Paste some broken code first');
       return;
     }
     const t0 = performance.now();
@@ -593,7 +591,7 @@ export default function NoKeyStudioPage({ onRunComplete, onToast, onNavigate }) 
       ocrMode: 'paste',
     });
     commitResult(next, 'diff', true);
-    notify(`Repaired ${next.bugs.length} issue${next.bugs.length === 1 ? '' : 's'} locally · Saved to History`);
+    notify(`Fixed ${next.bugs.length} issue${next.bugs.length === 1 ? '' : 's'} · Saved to My Scans`);
   };
 
   const handleLoadSample = (sample) => {
@@ -607,11 +605,11 @@ export default function NoKeyStudioPage({ onRunComplete, onToast, onNavigate }) 
       autoIndent,
       durationSec: Math.max(0.01, (performance.now() - t0) / 1000),
       ocrMode: 'sample',
-      titleOverride: `Local Repair — ${sample.title}`,
+      titleOverride: `Free Scan — ${sample.title}`,
     });
     setLanguagePref(sample.language);
     commitResult(next, 'diff', true);
-    notify(`Loaded ${sample.language} sample & saved to History`);
+    notify(`Loaded ${sample.language} sample · Saved to My Scans`);
   };
 
   const handleRehealRaw = () => {
@@ -728,45 +726,58 @@ export default function NoKeyStudioPage({ onRunComplete, onToast, onNavigate }) 
           <div className="flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-1 text-[12.5px] font-medium text-blush backdrop-blur-sm">
               <ShieldCheck className="h-3.5 w-3.5" />
-              100% Private · Zero Uploads · Free Forever
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-cobalt-dark/60 px-3 py-1 font-mono text-[11.5px] text-white/85">
-              <WifiOff className="h-3 w-3 text-blush" />
-              Works Offline After First Load
+              Runs in your browser · Files stay private on your device
             </span>
           </div>
 
-          <h1 className="weav-display mt-5 max-w-[16ch] text-[clamp(2.4rem,5vw,4.1rem)] text-blush">
-            <BlurText text="No API key required." animateBy="words" delay={45} as="span" />
+          <h1 className="weav-display mt-5 max-w-[18ch] text-[clamp(2.45rem,5vw,4.15rem)] text-blush">
+            <BlurText text="Free PDF & code scanner." animateBy="words" delay={45} as="span" />
           </h1>
 
-          <p className="mt-4 max-w-[60ch] text-[16.5px] leading-relaxed text-white/90">
-            Scan printed code images, extract PDFs, and heal broken OCR syntax 100% locally in your browser using{' '}
-            <strong className="font-semibold text-white">Tesseract.js OCR</strong>,{' '}
-            <strong className="font-semibold text-white">PDF.js</strong>, and our{' '}
-            <strong className="font-semibold text-white">deterministic multi-language repair engine</strong>.
-            No sign-up, no token limits, no keys.
+          <p className="mt-4 max-w-[58ch] text-[16.5px] leading-relaxed text-white/90">
+            Drop a printed lecture PDF, screenshot, or pasted code snippet. We clean broken quotes, braces,
+            semicolons, and Python spacing right in your browser — no API key, no sign-up, and no uploads.
           </p>
+
+          {/* Supported Languages Showcase (moved from landing hero) */}
+          <div className="mt-6 flex flex-wrap items-center gap-2">
+            <span className="mr-1 inline-flex items-center gap-1.5 text-[12px] font-medium uppercase tracking-[0.08em] text-white/75">
+              <Layers className="h-3.5 w-3.5 text-blush" /> Supports
+            </span>
+            {['C', 'C++', 'Java', 'Python', 'JavaScript', 'SQL'].map((lang) => {
+              const active = languagePref === lang;
+              return (
+                <button
+                  key={lang}
+                  type="button"
+                  onClick={() => setLanguagePref(active ? 'auto' : lang)}
+                  className={`rounded-full border px-3 py-1 font-mono text-[12px] font-medium transition-colors ${
+                    active
+                      ? 'border-blush bg-blush text-cobalt'
+                      : 'border-white/25 bg-white/10 text-white hover:border-blush/70 hover:bg-white/20'
+                  }`}
+                >
+                  {lang}
+                </button>
+              );
+            })}
+          </div>
 
           <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-white/15 pt-5 text-[13px] text-white/80">
             <span className="inline-flex items-center gap-2 font-mono">
               <Lock className="h-3.5 w-3.5 text-blush" />
-              <DecryptedText text="0 bytes uploaded" animateOn="view" />
+              0 bytes uploaded
             </span>
             <span className="inline-flex items-center gap-2 font-mono">
               <SlidersHorizontal className="h-3.5 w-3.5 text-blush" />
-              {totalRulesCount}+ deterministic rules
-            </span>
-            <span className="inline-flex items-center gap-2 font-mono">
-              <Layers className="h-3.5 w-3.5 text-blush" />
-              C · C++ · Java · Python · JS · SQL
+              {totalRulesCount} syntax fix rules
             </span>
             <button
               type="button"
               onClick={() => onNavigate && onNavigate('tool')}
-              className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-1 text-[12.5px] font-medium text-white transition-colors hover:bg-white/20"
+              className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-[12.5px] font-medium text-white transition-colors hover:bg-white/20"
             >
-              Need handwriting vision? Gemini AI Studio <ArrowRight className="h-3.5 w-3.5" />
+              Messy handwriting? API Key Scanner <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
@@ -783,11 +794,11 @@ export default function NoKeyStudioPage({ onRunComplete, onToast, onNavigate }) 
               {/* Studio Input Mode Header */}
               <div className="flex flex-col gap-4 border-b border-hairline bg-white px-5 py-5 sm:px-7 lg:flex-row lg:items-center lg:justify-between">
                 <div>
-                  <h2 className="font-display text-[20px] font-semibold tracking-[-0.025em] text-espresso">
-                    Local OCR &amp; Syntax Healer Studio
+                  <h2 className="font-display text-[21px] font-semibold tracking-[-0.02em] text-espresso">
+                    Free Scanner Studio
                   </h2>
                   <p className="mt-0.5 text-[13.5px] text-espresso-muted">
-                    Choose an input source below. Every run stays in your browser and saves to History.
+                    Pick how you want to add code. Every run stays private in your browser and saves to My Scans.
                   </p>
                 </div>
 
@@ -853,7 +864,7 @@ export default function NoKeyStudioPage({ onRunComplete, onToast, onNavigate }) 
                         isDragging
                           ? 'border-cobalt bg-cobalt/5'
                           : selectedFile
-                          ? 'border-emerald-400/70 bg-white'
+                          ? 'border-cobalt/60 bg-white'
                           : 'border-espresso/20 bg-white hover:border-cobalt/55 hover:bg-blush-soft/30'
                       }`}
                     >
@@ -953,14 +964,21 @@ export default function NoKeyStudioPage({ onRunComplete, onToast, onNavigate }) 
                           className="rounded-xl border border-hairline bg-white p-4 shadow-sm"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
-                            <span className="inline-flex items-center gap-2 font-medium text-espresso">
-                              {running ? (
-                                <Loader2 className="h-4 w-4 animate-spin text-cobalt" />
-                              ) : (
-                                <Check className="h-4 w-4 text-emerald-600" />
-                              )}
-                              {progress.message || 'Processing locally…'}
-                            </span>
+                            {running ? (
+                              <LogoLoader
+                                size={28}
+                                tone="cobalt"
+                                layout="inline"
+                                label={progress.message || 'Scanning right in your browser…'}
+                              />
+                            ) : (
+                              <span className="inline-flex items-center gap-2 font-medium text-espresso">
+                                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-cobalt text-white">
+                                  <Check className="h-3 w-3" />
+                                </span>
+                                {progress.message || 'Done — saved to My Scans.'}
+                              </span>
+                            )}
                             <div className="flex items-center gap-2 font-mono text-[12px] text-espresso-muted">
                               {progress.page && progress.totalPages && (
                                 <span className="rounded bg-stone-soft px-2 py-0.5 text-espresso">
@@ -973,7 +991,7 @@ export default function NoKeyStudioPage({ onRunComplete, onToast, onNavigate }) 
                           <div className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-stone-soft">
                             <motion.div
                               className={`h-full rounded-full ${
-                                progress.stage === 'done' ? 'bg-emerald-500' : 'bg-cobalt'
+                                progress.stage === 'done' ? 'bg-espresso' : 'bg-cobalt'
                               }`}
                               initial={{ width: 0 }}
                               animate={{ width: `${progress.pct}%` }}
@@ -1234,9 +1252,9 @@ export default function NoKeyStudioPage({ onRunComplete, onToast, onNavigate }) 
                     <p className="text-[12.5px] text-espresso-muted">
                       {inputMode === 'upload'
                         ? selectedFile
-                          ? `Ready to process ${selectedFile.name} locally in browser.`
-                          : 'Select or drop a PDF or image to enable local OCR.'
-                        : 'Clicking Repair commits this scan to your local History.'}
+                          ? `Ready to scan ${selectedFile.name} right in your browser.`
+                          : 'Select or drop a PDF or code screenshot to start.'
+                        : 'Clicking Fix saves this scan to My Scans on your device.'}
                     </p>
 
                     <button
@@ -1247,18 +1265,18 @@ export default function NoKeyStudioPage({ onRunComplete, onToast, onNavigate }) 
                     >
                       {running ? (
                         <>
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                          Running Local OCR…
+                          <LogoLoader size={20} tone="light" layout="inline" />
+                          Scanning…
                         </>
                       ) : inputMode === 'upload' ? (
                         <>
                           <Zap className="h-4 w-4" />
-                          Run Local OCR &amp; Repair
+                          Scan &amp; Fix Free
                         </>
                       ) : (
                         <>
                           <Zap className="h-4 w-4" />
-                          Repair Code Locally
+                          Fix Code Free
                         </>
                       )}
                     </button>
@@ -1277,8 +1295,8 @@ export default function NoKeyStudioPage({ onRunComplete, onToast, onNavigate }) 
                   <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11.5px] font-semibold text-emerald-800 border border-emerald-200">
-                          <ShieldCheck className="h-3 w-3" /> No key (Local)
+                        <span className="inline-flex items-center gap-1 rounded-full border border-cobalt/20 bg-blush-soft px-2.5 py-0.5 text-[11.5px] font-semibold text-cobalt">
+                          <ShieldCheck className="h-3 w-3" /> Free Mode
                         </span>
                         <span className="inline-flex items-center rounded-full bg-cobalt/10 px-2.5 py-0.5 font-mono text-[11.5px] font-semibold text-cobalt">
                           {result.language}
@@ -1381,7 +1399,7 @@ export default function NoKeyStudioPage({ onRunComplete, onToast, onNavigate }) 
                               onClick={handleCopyCode}
                               className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-3 text-[12px] font-medium text-white hover:bg-white/20"
                             >
-                              {copiedCode ? <Check className="h-3.5 w-3.5 text-emerald-300" /> : <Copy className="h-3.5 w-3.5" />}
+                              {copiedCode ? <Check className="h-3.5 w-3.5 text-blush" /> : <Copy className="h-3.5 w-3.5" />}
                               {copiedCode ? 'Copied' : 'Copy Code'}
                             </button>
                             <button
@@ -1440,7 +1458,7 @@ export default function NoKeyStudioPage({ onRunComplete, onToast, onNavigate }) 
                             onClick={handleCopyMarkdown}
                             className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-hairline bg-white px-2.5 text-[12px] font-medium text-espresso hover:border-cobalt/40 hover:text-cobalt"
                           >
-                            {copiedMd ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                            {copiedMd ? <Check className="h-3.5 w-3.5 text-cobalt" /> : <Copy className="h-3.5 w-3.5" />}
                             {copiedMd ? 'Copied' : 'Copy .md'}
                           </button>
                           <button
@@ -1639,24 +1657,24 @@ export default function NoKeyStudioPage({ onRunComplete, onToast, onNavigate }) 
           {/* 5. Honest Side-by-Side Comparison Callout */}
           <div className="grid gap-5 pt-4 md:grid-cols-2">
             <SpotlightCard
-              spotlightColor="rgba(16,185,129,0.14)"
-              className="rounded-3xl border border-emerald-700/15 bg-white p-6 shadow-sm sm:p-7"
+              spotlightColor="rgba(32,82,235,0.10)"
+              className="rounded-3xl border border-cobalt/15 bg-white p-6 shadow-sm sm:p-7"
             >
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11.5px] font-semibold text-emerald-800 border border-emerald-200">
-                <ShieldCheck className="h-3.5 w-3.5" /> Best Fit Here
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-cobalt/20 bg-blush-soft px-3 py-1 text-[11.5px] font-semibold text-cobalt">
+                <ShieldCheck className="h-3.5 w-3.5" /> Free Mode
               </span>
-              <h3 className="mt-3 font-display text-[22px] font-semibold tracking-[-0.025em] text-espresso">
-                When Local Zero-Key Mode Shines
+              <h3 className="mt-3 font-display text-[22px] font-semibold tracking-[-0.02em] text-espresso">
+                Best for printed notes &amp; screenshots
               </h3>
               <ul className="mt-4 space-y-2.5 text-[14px] leading-relaxed text-espresso-muted">
                 {[
-                  'Printed lecture PDFs, digital handouts, and crisp code screenshots',
-                  'Pasting raw broken OCR output from Google Lens, phone scans, or textbook copy-paste',
-                  'Strict privacy — exams, lab manuals, or proprietary snippets never leave your device',
-                  'Instant zero-cost runs with no API key setup, rate limits, or account required',
+                  'Typed lecture PDFs, lab manuals, and clear code screenshots',
+                  'Pasting messy text from Google Lens, phone scans, or PDF copy-paste',
+                  'Private coursework — everything stays on your own device',
+                  'No API key, no sign-up, and free to run anytime',
                 ].map((line, i) => (
                   <li key={i} className="flex items-start gap-2.5">
-                    <Check className="mt-1 h-4 w-4 shrink-0 text-emerald-600" />
+                    <Check className="mt-1 h-4 w-4 shrink-0 text-cobalt" />
                     <span>{line}</span>
                   </li>
                 ))}
@@ -1664,22 +1682,22 @@ export default function NoKeyStudioPage({ onRunComplete, onToast, onNavigate }) 
             </SpotlightCard>
 
             <SpotlightCard
-              spotlightColor="rgba(32,82,235,0.14)"
+              spotlightColor="rgba(250,219,229,0.22)"
               className="flex flex-col justify-between rounded-3xl border border-cobalt/20 bg-cobalt p-6 text-white shadow-sm sm:p-7"
             >
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[11.5px] font-semibold text-blush">
-                  <Sparkles className="h-3.5 w-3.5" /> Multimodal Upgrade
+                  <Sparkles className="h-3.5 w-3.5" /> API Key Scanner
                 </span>
-                <h3 className="mt-3 font-display text-[22px] font-semibold tracking-[-0.025em] text-blush">
-                  When to Switch to Gemini AI Studio
+                <h3 className="mt-3 font-display text-[22px] font-semibold tracking-[-0.02em] text-blush">
+                  Need help with messy handwritten notes?
                 </h3>
                 <ul className="mt-4 space-y-2.5 text-[14px] leading-relaxed text-white/85">
                   {[
-                    'Cursive or messy handwritten whiteboard & notebook photos',
-                    'Extremely skewed, shadowed, curved-spine, or low-light phone scans',
-                    'Complex multi-column diagrams mixed with prose, math, and embedded code',
-                    'Deep semantic bug recovery when whole variable names or blocks are missing',
+                    'Whiteboard photos and handwritten notebook pages',
+                    'Skewed, shadowed, curved-page, or low-light phone photos',
+                    'Dense textbook pages mixing diagrams, math, and code',
+                    'Missing variable names or cut-off blocks that need context',
                   ].map((line, i) => (
                     <li key={i} className="flex items-start gap-2.5">
                       <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-blush" />
@@ -1695,7 +1713,7 @@ export default function NoKeyStudioPage({ onRunComplete, onToast, onNavigate }) 
                   onClick={() => onNavigate && onNavigate('tool')}
                   className="inline-flex h-11 items-center gap-2 rounded-xl bg-blush px-5 text-[14.5px] font-semibold text-cobalt transition-opacity hover:opacity-95"
                 >
-                  Open Gemini AI Studio <ArrowRight className="h-4 w-4" />
+                  Switch to API Key Scanner <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
             </SpotlightCard>

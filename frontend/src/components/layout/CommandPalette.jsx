@@ -6,12 +6,11 @@ import {
   Compass,
   FileCode2,
   GitCompareArrows,
+  HelpCircle,
   History,
   Home,
   KeyRound,
-  Play,
   Search,
-  ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   UserRound,
@@ -38,76 +37,76 @@ export default function CommandPalette({
     const pages = [
       {
         id: 'page-home',
-        group: 'Pages',
+        group: 'Studio & Pages',
         label: 'Home',
-        subtitle: 'Flagship overview & tool suite',
+        subtitle: 'Overview and quick start',
         keywords: 'landing start overview index',
         icon: Home,
         action: () => onNavigate('home'),
       },
       {
-        id: 'page-tool',
-        group: 'Pages',
-        label: 'PDF AI Studio',
-        subtitle: 'Gemini Vision OCR & deep study notes (BYOK)',
-        keywords: 'gemini api key pdf upload studio scan ai',
-        icon: Sparkles,
-        badge: 'BYOK',
-        action: () => onNavigate('tool'),
-      },
-      {
         id: 'page-no-key',
-        group: 'Pages',
-        label: 'Zero-Key Local OCR',
-        subtitle: 'Free offline browser OCR + syntax repair',
-        keywords: 'no key free offline tesseract pdfjs local private',
-        icon: ShieldCheck,
+        group: 'Studio & Pages',
+        label: 'Free Scanner',
+        subtitle: 'Scan printed PDFs & paste code — no API key needed',
+        keywords: 'free mode scanner no key browser private tesseract pdfjs',
+        icon: Sparkles,
         badge: 'Free',
         action: () => onNavigate('no-key'),
       },
       {
+        id: 'page-tool',
+        group: 'Studio & Pages',
+        label: 'API Key Scanner',
+        subtitle: 'Connect Gemini for messy handwriting & blurry notes',
+        keywords: 'gemini api key pdf upload studio scan handwriting ai',
+        icon: KeyRound,
+        badge: 'Gemini',
+        action: () => onNavigate('tool'),
+      },
+      {
         id: 'page-diff',
-        group: 'Pages',
-        label: 'Diff Playground',
-        subtitle: 'Interactive broken OCR repair & rule toggles',
-        keywords: 'diff compare rules playground syntax heal',
+        group: 'Studio & Pages',
+        label: 'Fix & Compare',
+        subtitle: 'Toggle repair rules and inspect side-by-side diffs',
+        keywords: 'diff compare rules playground syntax heal studio',
         icon: GitCompareArrows,
         action: () => onNavigate('diff'),
       },
       {
         id: 'page-cheat-sheets',
-        group: 'Pages',
-        label: 'Cheat Sheets',
-        subtitle: 'C, C++, Java, Python, JS, SQL & OCR field guide',
-        keywords: 'reference syntax guides notes study sheets',
+        group: 'Studio & Pages',
+        label: 'Study Sheets',
+        subtitle: 'Quick C, C++, Java, Python, JS & SQL guides',
+        keywords: 'cheat sheets reference syntax guides notes study',
         icon: BookOpen,
         action: () => onNavigate('cheat-sheets'),
       },
       {
         id: 'page-history',
-        group: 'Pages',
-        label: 'Scan History',
-        subtitle: 'Browse & reopen past local and AI scans',
-        keywords: 'past scans saved records localstorage',
+        group: 'Studio & Pages',
+        label: 'My Scans',
+        subtitle: 'Reopen saved scans from Free Mode or your API key',
+        keywords: 'history past scans saved records localstorage',
         icon: History,
         action: () => onNavigate('history'),
       },
       {
         id: 'page-why',
-        group: 'Pages',
-        label: 'Why Us',
-        subtitle: 'Comparison matrix & solo creator story',
-        keywords: 'about creator compare shashwat',
+        group: 'Studio & Pages',
+        label: 'About',
+        subtitle: 'Why students use Heisenbug and creator notes',
+        keywords: 'why us about creator compare shashwat',
         icon: Compass,
         action: () => onNavigate('why'),
       },
       {
         id: 'page-docs',
-        group: 'Pages',
-        label: 'Docs & Guides',
-        subtitle: 'Quick start, architecture, privacy & shortcuts',
-        keywords: 'help documentation faq shortcuts privacy',
-        icon: FileCode2,
+        group: 'Studio & Pages',
+        label: 'Help',
+        subtitle: 'Quick guides, API key setup, FAQs & privacy',
+        keywords: 'docs help documentation faq shortcuts privacy',
+        icon: HelpCircle,
         action: () => onNavigate('docs'),
       },
     ];
@@ -127,8 +126,8 @@ export default function CommandPalette({
       {
         id: 'act-rule-playground',
         group: 'Quick Actions',
-        label: 'Toggle OCR Rule Playground',
-        subtitle: 'Open Diff Playground preloaded with C pointer defects',
+        label: 'Open Fix & Compare with C pointer bugs',
+        subtitle: 'Test individual OCR repair rules side-by-side',
         keywords: 'toggle rules repair regex playground diff',
         icon: SlidersHorizontal,
         action: onOpenRulePlayground,
@@ -136,17 +135,17 @@ export default function CommandPalette({
       {
         id: 'act-tutorial',
         group: 'Quick Actions',
-        label: 'Start Quick Tutorial',
-        subtitle: 'Interactive walkthrough of AI Studio & Zero-Key Mode',
-        keywords: 'tour guide walkthrough help onboarding',
-        icon: Play,
+        label: 'Start Guided Tour',
+        subtitle: 'Walk through Free Scanner, API Key Scanner & My Scans',
+        keywords: 'tour guide walkthrough help onboarding tutorial',
+        icon: Compass,
         action: onStartTutorial,
       },
       {
         id: 'act-key-guide',
         group: 'Quick Actions',
         label: 'How to get a free Gemini API key',
-        subtitle: 'Step-by-step Google AI Studio setup guide',
+        subtitle: 'Step-by-step setup for handwritten & blurry notes',
         keywords: 'api key gemini aistudio token setup',
         icon: KeyRound,
         action: onOpenKeyGuide,
@@ -155,7 +154,7 @@ export default function CommandPalette({
         id: 'act-account',
         group: 'Quick Actions',
         label: 'Sign in / Account',
-        subtitle: 'Account sync preview',
+        subtitle: 'Optional account sync preview',
         keywords: 'login account profile sync',
         icon: UserRound,
         action: onOpenAccount,
@@ -182,7 +181,7 @@ export default function CommandPalette({
   }, [items, query]);
 
   const grouped = useMemo(() => {
-    const order = ['Pages', 'Sample Scans', 'Quick Actions'];
+    const order = ['Studio & Pages', 'Sample Scans', 'Quick Actions'];
     const map = new Map();
     for (const item of filtered) {
       if (!map.has(item.group)) map.set(item.group, []);
@@ -252,7 +251,7 @@ export default function CommandPalette({
           className="no-print fixed inset-0 z-50 flex items-start justify-center bg-espresso/55 px-4 pt-[10vh] backdrop-blur-[3px]"
           role="dialog"
           aria-modal="true"
-          aria-label="Command palette"
+          aria-label="Search saved scans and tools"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.97, y: -8 }}
@@ -269,7 +268,7 @@ export default function CommandPalette({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Jump to a tool, sample scan, or action..."
+                placeholder="Search saved scans, studio tools, or guides…"
                 className="w-full bg-transparent text-[15px] text-espresso placeholder:text-espresso-muted/70 outline-none"
               />
               {query && (
@@ -295,9 +294,9 @@ export default function CommandPalette({
             <div ref={listRef} className="max-h-[380px] overflow-y-auto p-2">
               {filtered.length === 0 ? (
                 <div className="px-4 py-10 text-center">
-                  <p className="text-[14px] font-medium text-espresso">No matching commands</p>
+                  <p className="text-[14px] font-medium text-espresso">No matching results</p>
                   <p className="mt-1 text-[12.5px] text-espresso-muted">
-                    Try searching &ldquo;zero-key&rdquo;, &ldquo;pointers&rdquo;, &ldquo;diff&rdquo;, or &ldquo;tutorial&rdquo;.
+                    Try searching &ldquo;free scanner&rdquo;, &ldquo;pointers&rdquo;, &ldquo;study sheets&rdquo;, or &ldquo;tour&rdquo;.
                   </p>
                 </div>
               ) : (

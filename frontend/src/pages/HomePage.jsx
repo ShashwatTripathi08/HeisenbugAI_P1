@@ -15,23 +15,19 @@ import {
   History,
   KeyRound,
   Layers,
-  Lock,
   Printer,
   ShieldCheck,
   Sparkles,
-  WifiOff,
   Zap,
 } from 'lucide-react';
 import {
   AnimatedContent,
   BlurText,
   CountUp,
-  DecryptedText,
   GlareHover,
+  HeroTexture,
   Magnet,
-  ShinyText,
   SpotlightCard,
-  Squares,
   StarBorder,
 } from '../components/reactbits';
 import BrandLogo from '../components/ui/BrandLogo.jsx';
@@ -51,11 +47,50 @@ const BARCODE = [2, 1, 3, 1, 2, 2, 1, 3, 1, 1, 2, 3, 1, 2, 1, 2, 3, 1, 2, 1];
 
 const TOOL_ICONS = {
   'ai-studio': Sparkles,
-  'zero-key': WifiOff,
+  'zero-key': Zap,
   'diff-playground': GitCompare,
   'cheat-sheets': FileCode2,
   history: History,
   docs: BookOpen,
+};
+
+const TOOL_META_OVERRIDES = {
+  'ai-studio': {
+    title: 'API Key Scanner',
+    badge: 'Handwriting AI',
+    cta: 'Open API Key Scanner',
+    accent: 'espresso',
+  },
+  'zero-key': {
+    title: 'Free Scanner',
+    badge: 'No Key Needed',
+    cta: 'Start Free',
+    accent: 'cobalt',
+  },
+  'diff-playground': {
+    title: 'Fix & Compare',
+    badge: 'Interactive',
+    cta: 'Open Fix & Compare',
+    accent: 'stone',
+  },
+  'cheat-sheets': {
+    title: 'Study Sheets',
+    badge: '7 Guides',
+    cta: 'Browse Study Sheets',
+    accent: 'blush',
+  },
+  history: {
+    title: 'My Scans',
+    badge: 'Saved Locally',
+    cta: 'Open My Scans',
+    accent: 'stone',
+  },
+  docs: {
+    title: 'Help',
+    badge: 'Guides',
+    cta: 'Open Help',
+    accent: 'cobalt',
+  },
 };
 
 const TOOL_BADGE_STYLES = {
@@ -67,23 +102,20 @@ const TOOL_BADGE_STYLES = {
 
 const TOOL_ICON_STYLES = {
   cobalt: 'bg-cobalt text-white',
-  blush: 'bg-emerald-600 text-white',
+  blush: 'bg-blush text-cobalt',
   stone: 'bg-espresso text-white',
-  espresso: 'bg-cobalt-dark text-blush',
+  espresso: 'bg-espresso text-blush',
 };
-
-const SUPPORTED_LANGUAGES = ['C', 'C++', 'Java', 'Python', 'JavaScript', 'SQL'];
 
 function maskKey(key) {
   const clean = (key || '').trim();
-  if (!clean) return 'No key set (Zero-Key ready)';
+  if (!clean) return 'No key set (Free Mode ready)';
   if (clean.length <= 8) return `${clean.slice(0, 2)}…${clean.slice(-2)}`;
   return `${clean.slice(0, 4)}…${clean.slice(-4)}`;
 }
 
 export default function HomePage({
   onNavigate,
-  onStartTutorial,
   onOpenKeyGuide,
   apiKey = '',
   onApiKeyChange,
@@ -119,64 +151,42 @@ export default function HomePage({
   return (
     <div className="overflow-x-clip">
       {/* =================================================================
-          BAND 1: COBALT HERO (#2052eb) — Squares Canvas + BlurText + Demo
+          BAND 1: COBALT HERO (#2052eb) — Organic HeroTexture + Fraunces
           ================================================================= */}
-      <section className="relative overflow-hidden bg-cobalt px-5 pb-16 pt-12 text-white sm:px-10 lg:px-16 lg:pb-24 lg:pt-16">
-        <Squares
-          className="pointer-events-auto absolute inset-0 h-full w-full opacity-90"
-          borderColor="rgba(255,255,255,0.075)"
-          hoverFillColor="rgba(250,219,229,0.12)"
-          squareSize={52}
-          speed={0.2}
-        />
-        {/* Soft radial atmosphere behind headline */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -left-24 -top-24 h-[420px] w-[420px] rounded-full bg-blush/15 blur-3xl"
-        />
+      <section className="relative overflow-hidden bg-cobalt px-5 pb-16 pt-14 text-white sm:px-10 lg:px-16 lg:pb-24 lg:pt-20">
+        <HeroTexture className="pointer-events-none absolute inset-0 h-full w-full" />
 
-        <div className="relative z-10 mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)] lg:gap-14">
-          {/* Left Copy Column */}
+        <div className="relative z-10 mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)] lg:gap-14">
+          {/* Left Copy Column — calm, uncluttered, student-friendly */}
           <div>
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 backdrop-blur-xs">
-              <span className="h-2 w-2 rounded-full bg-emerald-300" />
-              <DecryptedText
-                text="ZERO-KEY OFFLINE + GEMINI VISION"
-                className="font-mono text-[11px] font-medium tracking-[0.06em] text-blush sm:text-[11.5px]"
-                speed={32}
-                maxIterations={8}
-                animateOn="mount"
-              />
-            </div>
-
-            <h1 className="weav-display text-[clamp(2.55rem,5.2vw,4.25rem)] text-blush">
+            <h1 className="weav-display text-[clamp(2.7rem,5.4vw,4.45rem)] text-blush">
               <BlurText
-                text="Scanned code notes,"
+                text="Clean notes from"
                 delay={45}
                 animateBy="words"
                 direction="bottom"
                 as="span"
                 className="block"
               />
-              <span className="mt-1 block">
-                <ShinyText
-                  text="healed in seconds."
-                  speed={3.6}
-                  shineColor="#ffffff"
-                  className="text-white"
+              <span className="mt-1 block text-white">
+                <BlurText
+                  text="messy scans."
+                  delay={80}
+                  animateBy="words"
+                  direction="bottom"
+                  as="span"
                 />
               </span>
             </h1>
 
-            <p className="mt-6 max-w-[46ch] text-[17.5px] font-light leading-[1.52] text-white/90 sm:text-[19px]">
-              Turn blurry lecture PDFs, phone photos, and broken OCR dumps into clean, diff-verified code, structured study notes, and flashcards — right in your browser with{' '}
-              <strong className="font-medium text-blush">no API key needed</strong>, or plug in your own Gemini key for handwriting.
+            <p className="mt-6 max-w-[40ch] text-[18px] font-light leading-[1.52] text-white/90 sm:text-[19.5px]">
+              Drop a blurry lecture PDF or code photo. Get readable notes and fixed syntax in seconds.
             </p>
 
-            {/* White-halo inline action bar */}
+            {/* Clean non-glowing white action bar */}
             <form
               onSubmit={handleHeroSubmit}
-              className="weav-halo-input mt-8 flex max-w-[530px] flex-col gap-2 rounded-[16px] bg-white p-1.5 sm:flex-row sm:items-center"
+              className="mt-8 flex max-w-[500px] flex-col gap-2 rounded-[16px] border border-white/80 bg-white p-1.5 shadow-[0_14px_34px_rgba(10,24,90,0.18)] sm:flex-row sm:items-center"
             >
               <div className="flex flex-1 items-center gap-2.5 px-3">
                 <FileText className="h-4 w-4 shrink-0 text-cobalt" />
@@ -184,67 +194,32 @@ export default function HomePage({
                   type="text"
                   value={quickInput}
                   onChange={(e) => setQuickInput(e.target.value)}
-                  placeholder="Drop PDF inside or paste Gemini key…"
-                  aria-label="Quick start or optional Gemini API key"
-                  className="h-[46px] w-full bg-transparent text-[14px] text-espresso outline-none placeholder:text-espresso/45"
+                  placeholder="Drop a PDF or paste code…"
+                  aria-label="Drop a PDF or paste code to start"
+                  className="h-[46px] w-full bg-transparent text-[14.5px] text-espresso outline-none placeholder:text-espresso/45"
                 />
               </div>
-              <Magnet strength={0.14} maxShift={5} className="shrink-0">
+              <Magnet strength={0.12} maxShift={4} className="shrink-0">
                 <button
                   type="submit"
                   className="inline-flex h-[46px] w-full items-center justify-center gap-2 rounded-[11px] bg-cobalt px-5 text-[14.5px] font-medium text-white transition-colors hover:bg-cobalt-dark sm:w-auto"
                 >
                   {quickInput.trim() && /^(AIza|AQ\.)/.test(quickInput.trim())
-                    ? 'Open AI Studio'
-                    : 'Try Zero-Key Free'}
+                    ? 'Open API Scanner'
+                    : 'Start Free'}
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </Magnet>
             </form>
 
-            {/* Secondary actions */}
-            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13.5px] text-white/85">
-              <button
-                type="button"
-                onClick={() => onNavigate('tool')}
-                className="inline-flex items-center gap-1.5 font-medium text-white hover:text-blush"
-              >
-                <Sparkles className="h-3.5 w-3.5 text-blush" /> Open Gemini AI Studio
-              </button>
-              <span className="hidden text-white/30 sm:inline">·</span>
-              <button
-                type="button"
-                onClick={() => onNavigate('diff')}
-                className="inline-flex items-center gap-1.5 font-medium text-white/90 hover:text-blush"
-              >
-                <GitCompare className="h-3.5 w-3.5 text-blush" /> Live Diff Playground
-              </button>
-              <span className="hidden text-white/30 sm:inline">·</span>
-              <button
-                type="button"
-                onClick={onStartTutorial}
-                className="font-medium text-blush underline underline-offset-4 hover:text-white"
-              >
-                Take the tour
-              </button>
-            </div>
-
-            {/* Trust micro-strip */}
-            <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/15 pt-5 text-[12.5px] text-white/75">
-              <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="h-3.5 w-3.5 text-blush" /> No account needed
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Lock className="h-3.5 w-3.5 text-blush" /> Works offline in browser
-              </span>
-              <span className="inline-flex items-center gap-1.5 font-mono text-[11.5px] text-white/80">
-                C / C++ / Java / Python / JS / SQL
-              </span>
-            </div>
+            {/* Subtle, calm single trust line */}
+            <p className="mt-4 text-[13.5px] text-white/75">
+              No account needed
+            </p>
           </div>
 
-          {/* Right Live Interactive Demo Card */}
-          <AnimatedContent distance={22} duration={0.65} delay={0.1}>
+          {/* Right Fixed-Height Demo Card (zero layout shift!) */}
+          <AnimatedContent distance={20} duration={0.6} delay={0.08}>
             <HeroDemoCard
               onTryNoKey={() => onNavigate('no-key')}
               onTryNow={() => handleSelectHeroSample('c-pointers')}
@@ -257,46 +232,34 @@ export default function HomePage({
       <WovenDivider topColor="#2052eb" bottomColor="#fadbe5" accentColor="#262320" variant={0} />
 
       {/* =================================================================
-          BAND 2: BLUSH (#fadbe5) — Language Strip + 6-Tool Suite Grid
+          BAND 2: BLUSH (#fadbe5) — 6-Tool Studio Suite Grid
           ================================================================= */}
-      <section className="bg-blush px-5 pb-20 pt-10 text-espresso sm:px-10 lg:px-16 lg:pb-24">
+      <section className="bg-blush px-5 pb-20 pt-14 text-espresso sm:px-10 lg:px-16 lg:pb-24 lg:pt-16">
         <div className="mx-auto max-w-[1200px]">
-          {/* Language support strip */}
-          <div className="grid grid-cols-2 items-center gap-y-4 border-y border-cobalt/15 py-5 sm:grid-cols-3 lg:grid-cols-[1.5fr_repeat(6,1fr)]">
-            <p className="col-span-2 pr-4 text-[13.5px] font-medium leading-snug text-cobalt sm:col-span-3 lg:col-span-1">
-              Auto-detects, heals &amp; highlights
-            </p>
-            {SUPPORTED_LANGUAGES.map((lang) => (
-              <div
-                key={lang}
-                className="flex items-center justify-center border-cobalt/15 font-display text-[19px] font-semibold tracking-[-0.03em] text-cobalt lg:border-l"
-              >
-                {lang}
-              </div>
-            ))}
-          </div>
-
-          {/* Section header */}
-          <div className="mt-14 flex flex-wrap items-end justify-between gap-6">
+          <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
               <span className="weav-pill border-cobalt/25 bg-white/60 text-cobalt">
-                Complete Tool Suite
+                Studio
               </span>
-              <h2 className="weav-display mt-4 max-w-[18ch] text-[clamp(2.1rem,4vw,3.35rem)] text-cobalt">
-                Six focused tools for every scan.
+              <h2 className="weav-display mt-4 max-w-[18ch] text-[clamp(2.1rem,4vw,3.4rem)] text-cobalt">
+                Everything you need in one place.
               </h2>
             </div>
             <p className="max-w-[40ch] text-[15px] leading-relaxed text-espresso-muted">
-              Jump straight to the tool you need — offline OCR, multimodal AI repair, live diffing, printable cheat sheets, local vault, or setup docs.
+              Scan printed handouts for free, read handwriting with your own Gemini key, compare fixes line by line, and print clean study sheets.
             </p>
           </div>
 
-          {/* 6 SpotlightCard Tool Launcher Grid */}
           <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {TOOL_CATALOG.map((tool, i) => {
               const Icon = TOOL_ICONS[tool.id] || Code2;
+              const override = TOOL_META_OVERRIDES[tool.id] || {};
+              const title = override.title || tool.title;
+              const badge = override.badge || tool.badge;
+              const cta = override.cta || tool.cta;
+              const accent = override.accent || tool.accent || 'cobalt';
               return (
-                <AnimatedContent key={tool.id} delay={i * 0.05} distance={20}>
+                <AnimatedContent key={tool.id} delay={i * 0.05} distance={18}>
                   <SpotlightCard
                     className="weav-card group flex h-full cursor-pointer flex-col border border-cobalt/10 p-6 transition-transform duration-200 hover:-translate-y-1"
                     spotlightColor="rgba(32,82,235,0.1)"
@@ -313,23 +276,23 @@ export default function HomePage({
                   >
                     <div className="flex items-start justify-between gap-3">
                       <span
-                        className={`flex h-11 w-11 items-center justify-center rounded-xl ${
-                          TOOL_ICON_STYLES[tool.accent] || TOOL_ICON_STYLES.cobalt
+                        className={`flex h-11 w-11 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 ${
+                          TOOL_ICON_STYLES[accent] || TOOL_ICON_STYLES.cobalt
                         }`}
                       >
                         <Icon className="h-5 w-5" />
                       </span>
                       <span
                         className={`rounded-full border px-2.5 py-0.5 font-mono text-[10.5px] font-medium ${
-                          TOOL_BADGE_STYLES[tool.accent] || TOOL_BADGE_STYLES.cobalt
+                          TOOL_BADGE_STYLES[accent] || TOOL_BADGE_STYLES.cobalt
                         }`}
                       >
-                        {tool.badge}
+                        {badge}
                       </span>
                     </div>
 
-                    <h3 className="mt-5 font-display text-[21px] font-semibold tracking-[-0.028em] text-espresso group-hover:text-cobalt">
-                      {tool.title}
+                    <h3 className="mt-5 font-display text-[22px] font-semibold tracking-[-0.025em] text-espresso transition-colors group-hover:text-cobalt">
+                      {title}
                     </h3>
                     <p className="mt-2 flex-1 text-[14px] leading-relaxed text-espresso-muted">
                       {tool.description}
@@ -348,7 +311,7 @@ export default function HomePage({
                     </ul>
 
                     <div className="mt-5 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-cobalt">
-                      <span>{tool.cta}</span>
+                      <span>{cta}</span>
                       <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </div>
                   </SpotlightCard>
@@ -363,15 +326,14 @@ export default function HomePage({
       <WovenDivider topColor="#fadbe5" bottomColor="#e7e7e2" accentColor="#2052eb" variant={1} />
 
       {/* =================================================================
-          BAND 3: WARM STONE (#e7e7e2) — 4-Tab Workflow + Live CountUp Metrics
+          BAND 3: WARM STONE (#e7e7e2) — 4-Tab Workflow + Live Metrics
           ================================================================= */}
       <section className="bg-stone-bg px-5 py-16 text-espresso sm:px-10 lg:px-16 lg:py-24">
         <div className="mx-auto max-w-[1200px] space-y-12">
-          {/* Header + quick CTA */}
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
               <span className="weav-pill bg-white/70">How it works</span>
-              <h2 className="weav-display mt-4 max-w-[16ch] text-[clamp(2.2rem,4.4vw,3.7rem)] text-espresso">
+              <h2 className="weav-display mt-4 max-w-[16ch] text-[clamp(2.2rem,4.4vw,3.75rem)] text-espresso">
                 From blurry scan to verified study sheet.
               </h2>
             </div>
@@ -381,19 +343,18 @@ export default function HomePage({
                 onClick={() => onNavigate('no-key')}
                 className="inline-flex h-11 items-center gap-2 rounded-[12px] bg-cobalt px-5 text-[14.5px] font-medium text-white transition-colors hover:bg-cobalt-dark"
               >
-                Launch Zero-Key Mode <ArrowRight className="h-4 w-4" />
+                Open Free Scanner <ArrowRight className="h-4 w-4" />
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('docs')}
                 className="inline-flex h-11 items-center gap-2 rounded-[12px] border border-hairline bg-white px-4 text-[14.5px] font-medium text-espresso transition-colors hover:bg-stone-soft"
               >
-                Read Docs
+                Help Center
               </button>
             </div>
           </div>
 
-          {/* Segmented Tab Strip (mobile/desktop accessible) */}
           <div className="flex flex-wrap items-center justify-between gap-4">
             <SegmentedPill
               ariaLabel="Workflow stage"
@@ -406,13 +367,11 @@ export default function HomePage({
               }))}
             />
             <span className="font-mono text-[12px] text-espresso-muted">
-              Click any step to inspect the pipeline stage
+              Click any step to preview
             </span>
           </div>
 
-          {/* 2-Column Weav Product Frame */}
           <div className="weav-card grid grid-cols-1 overflow-hidden lg:grid-cols-[0.86fr_1.14fr]">
-            {/* Left Vertical Step Rail */}
             <div className="divide-y divide-hairline bg-white">
               {WORKFLOW_TABS.map((tab) => {
                 const active = activeTab === tab.id;
@@ -435,7 +394,7 @@ export default function HomePage({
                           {tab.step}
                         </span>
                         <span
-                          className={`font-display text-[20px] font-semibold tracking-[-0.025em] ${
+                          className={`font-display text-[21px] font-semibold tracking-[-0.02em] ${
                             active ? 'text-cobalt' : 'text-espresso'
                           }`}
                         >
@@ -475,7 +434,6 @@ export default function HomePage({
               })}
             </div>
 
-            {/* Right Interactive UI Preview Stage */}
             <div className="flex flex-col justify-center bg-stone-soft p-5 sm:p-8 lg:p-10">
               <AnimatePresence mode="wait">
                 <motion.div
@@ -486,12 +444,11 @@ export default function HomePage({
                   transition={{ duration: 0.24 }}
                   className="overflow-hidden rounded-[18px] bg-white shadow-[0_20px_50px_rgba(0,0,0,0.07)] ring-1 ring-black/5"
                 >
-                  {/* Window Chrome */}
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline bg-stone-soft/50 px-5 py-3">
                     <div className="flex items-center gap-2">
-                      <span className="h-2.5 w-2.5 rounded-full bg-rose-300" />
-                      <span className="h-2.5 w-2.5 rounded-full bg-amber-300" />
-                      <span className="h-2.5 w-2.5 rounded-full bg-emerald-300" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-blush" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-cobalt/40" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-espresso/25" />
                       <span className="ml-2 font-mono text-[12px] text-espresso-muted">
                         {currentWorkflow.previewLabel}
                       </span>
@@ -501,7 +458,6 @@ export default function HomePage({
                     </span>
                   </div>
 
-                  {/* Preview Body */}
                   <div className="p-5 sm:p-6">
                     {currentWorkflow.previewCode && (
                       <pre className="overflow-x-auto rounded-[12px] bg-espresso p-4 font-mono text-[12px] leading-[1.7] text-white sm:text-[12.5px]">
@@ -520,8 +476,8 @@ export default function HomePage({
                             key={`${row.line}-${row.type}-${idx}`}
                             className={`flex items-start gap-3 border-b border-hairline px-4 py-2 last:border-b-0 ${
                               row.type === 'del'
-                                ? 'bg-blush-soft text-rose-800'
-                                : 'bg-emerald-50 text-emerald-900'
+                                ? 'bg-blush-soft text-espresso'
+                                : 'bg-cobalt/[0.08] text-cobalt'
                             }`}
                           >
                             <span className="w-6 shrink-0 select-none text-right opacity-60">
@@ -565,7 +521,7 @@ export default function HomePage({
                             Copy Markdown
                           </span>
                           <span className="rounded-lg border border-hairline bg-white px-3 py-1.5 text-[12px] font-medium text-espresso">
-                            3 Flashcards Ready
+                            Flashcards Ready
                           </span>
                         </div>
                       </div>
@@ -576,13 +532,12 @@ export default function HomePage({
             </div>
           </div>
 
-          {/* Live Animated Metrics Strip (CountUp) */}
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             {[
-              { value: 19, suffix: '', label: 'Deterministic OCR repair rules', icon: Cpu },
-              { value: 6, suffix: '', label: 'Auto-detected languages', icon: Layers },
-              { value: 100, suffix: '%', label: 'Offline privacy in Zero-Key', icon: ShieldCheck },
-              { value: 12, suffix: '', label: 'Built-in diff challenges', icon: GitCompare },
+              { value: 19, suffix: '', label: 'Smart syntax repair rules', icon: Cpu },
+              { value: 6, suffix: '', label: 'Supported languages', icon: Layers },
+              { value: 100, suffix: '%', label: 'Private on your device', icon: ShieldCheck },
+              { value: 12, suffix: '', label: 'Practice diff examples', icon: GitCompare },
             ].map((stat, idx) => {
               const Icon = stat.icon;
               return (
@@ -592,7 +547,7 @@ export default function HomePage({
                       <Icon className="h-4.5 w-4.5" />
                     </span>
                     <div className="mt-4">
-                      <p className="font-display text-[clamp(2rem,3.4vw,2.7rem)] font-semibold leading-none tracking-[-0.04em] text-espresso">
+                      <p className="font-display text-[clamp(2rem,3.4vw,2.75rem)] font-semibold leading-none tracking-[-0.03em] text-espresso">
                         <CountUp to={stat.value} suffix={stat.suffix} duration={1.3} />
                       </p>
                       <p className="mt-2 text-[13px] text-espresso-muted">{stat.label}</p>
@@ -609,57 +564,56 @@ export default function HomePage({
       <WovenDivider topColor="#e7e7e2" bottomColor="#2052eb" accentColor="#fadbe5" variant={0} />
 
       {/* =================================================================
-          BAND 4: COBALT (#2052eb) — Two Engines + Comparison Matrix
+          BAND 4: COBALT (#2052eb) — Two Ways to Scan + Comparison Table
           ================================================================= */}
       <section className="relative bg-cobalt px-5 pb-16 pt-14 text-white sm:px-10 lg:px-16 lg:pb-24 lg:pt-20">
         <div className="mx-auto max-w-[1200px] space-y-12">
-          <div className="max-w-[680px]">
+          <div className="max-w-[660px]">
             <span className="inline-flex items-center rounded-full border border-white/25 bg-white/10 px-3.5 py-1 text-[12.5px] font-medium text-blush">
-              Two Engines · One Platform
+              Two Ways to Scan
             </span>
-            <h2 className="weav-display mt-4 text-[clamp(2.15rem,4.2vw,3.5rem)] text-blush">
-              Start offline free. Add Gemini Vision whenever you want.
+            <h2 className="weav-display mt-4 text-[clamp(2.15rem,4.2vw,3.55rem)] text-blush">
+              Start free right away. Add your own key for handwriting.
             </h2>
             <p className="mt-4 text-[16.5px] leading-relaxed text-white/85">
-              Never hit a forced API key wall again. Run clean screenshots and PDFs right in your browser tab, or switch to Gemini Vision for messy whiteboard photos and handwriting.
+              Use the built-in Free Scanner for clean handouts and screenshots. Switch to your own free Gemini API key when you need help reading messy handwritten notes.
             </p>
           </div>
 
-          {/* Side-by-side Engine Cards */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            {/* Zero-Key Local Card with StarBorder */}
+            {/* Free Mode Card — Cobalt & White with Blush StarBorder */}
             <StarBorder
               as="div"
-              color="#6ee7b7"
-              speed="6s"
+              color="#fadbe5"
+              speed="6.5s"
               className="rounded-[22px] bg-white p-7 text-espresso shadow-2xl sm:p-8"
             >
               <div className="relative z-10 flex h-full flex-col">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-600 text-white">
-                    <WifiOff className="h-5 w-5" />
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-cobalt text-white">
+                    <Sparkles className="h-5 w-5" />
                   </span>
-                  <span className="rounded-full bg-emerald-50 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-800">
-                    100% Free · Offline
+                  <span className="rounded-full bg-blush px-3 py-1 font-mono text-[11px] font-semibold text-cobalt">
+                    Free · No Key Needed
                   </span>
                 </div>
 
-                <h3 className="mt-5 font-display text-[26px] font-semibold tracking-[-0.03em] text-espresso">
-                  Zero-Key Local Engine
+                <h3 className="mt-5 font-display text-[26px] font-semibold tracking-[-0.025em] text-espresso">
+                  Free Scanner
                 </h3>
                 <p className="mt-2 text-[14.5px] leading-relaxed text-espresso-muted">
-                  Tesseract.js OCR, PDF.js native text extraction, and 19 deterministic syntax rules running entirely in your browser tab.
+                  Built-in browser OCR and 19 syntax repair rules — ideal for printed PDFs, lab manuals, and clean code screenshots.
                 </p>
 
                 <ul className="mt-5 space-y-2.5 text-[14px] text-espresso">
                   {[
-                    'No API key, no sign-up, zero network upload of code',
-                    'Instant native text-layer extraction for digital PDFs',
-                    'Live LCS diff, study notes, and flashcards included',
-                    'Best for screenshots, textbook printouts & pasted OCR',
+                    'No account, no API key, files stay private on your device',
+                    'Reads selectable PDF text instantly or scans up to 5 pages',
+                    'Shows clear side-by-side diffs, notes, and flashcards',
+                    'Great for everyday homework, slides, and pasted OCR text',
                   ].map((item) => (
                     <li key={item} className="flex items-start gap-2.5">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-cobalt" />
                       <span>{item}</span>
                     </li>
                   ))}
@@ -669,50 +623,50 @@ export default function HomePage({
                   <button
                     type="button"
                     onClick={() => onNavigate('no-key')}
-                    className="inline-flex h-11 items-center gap-2 rounded-[11px] bg-emerald-600 px-5 text-[14.5px] font-medium text-white transition-colors hover:bg-emerald-700"
+                    className="inline-flex h-11 items-center gap-2 rounded-[11px] bg-cobalt px-5 text-[14.5px] font-medium text-white transition-colors hover:bg-cobalt-dark"
                   >
-                    Launch Zero-Key Mode <ArrowRight className="h-4 w-4" />
+                    Start Free <ArrowRight className="h-4 w-4" />
                   </button>
                   <button
                     type="button"
                     onClick={() => onNavigate('diff')}
                     className="inline-flex h-11 items-center gap-2 rounded-[11px] border border-hairline bg-stone-soft px-4 text-[14px] font-medium text-espresso hover:bg-stone-bg"
                   >
-                    Test Rules
+                    Fix &amp; Compare
                   </button>
                 </div>
               </div>
             </StarBorder>
 
-            {/* Gemini Vision Studio Card with GlareHover */}
+            {/* My API Key Card — Espresso & Blush GlareHover */}
             <GlareHover
               glareColor="#fadbe5"
-              glareOpacity={0.28}
-              className="rounded-[22px] border border-white/25 bg-cobalt-dark p-7 text-white shadow-2xl sm:p-8"
+              glareOpacity={0.22}
+              className="rounded-[22px] border border-white/15 bg-espresso p-7 text-white shadow-2xl sm:p-8"
             >
               <div className="flex h-full flex-col">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-blush text-cobalt">
-                    <Sparkles className="h-5 w-5" />
+                    <KeyRound className="h-5 w-5" />
                   </span>
-                  <span className="rounded-full border border-white/25 bg-white/10 px-3 py-1 font-mono text-[11px] font-semibold text-blush">
-                    BYOK · Free Tier Ready
+                  <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 font-mono text-[11px] font-semibold text-blush">
+                    My API Key · Handwriting AI
                   </span>
                 </div>
 
-                <h3 className="mt-5 font-display text-[26px] font-semibold tracking-[-0.03em] text-white">
-                  Gemini Vision Studio
+                <h3 className="mt-5 font-display text-[26px] font-semibold tracking-[-0.025em] text-white">
+                  API Key Scanner
                 </h3>
                 <p className="mt-2 text-[14.5px] leading-relaxed text-white/80">
-                  Multimodal reconstruction powered by your own Google AI Studio key — ideal when scans are skewed, shadowed, or handwritten.
+                  Connect your own free Google Gemini API key to turn angled photos, blurry scans, and handwritten notebooks into clean code.
                 </p>
 
                 <ul className="mt-5 space-y-2.5 text-[14px] text-white/95">
                   {[
-                    'Reads messy handwriting, curved book spines & whiteboards',
-                    'Understands semantic intent across multi-column pages',
-                    'Generates tailored theory notes & interactive viva quizzes',
-                    'Key stays strictly in your own browser storage',
+                    'Reads messy handwriting, curved pages, and whiteboard photos',
+                    'Understands context across multi-column lecture handouts',
+                    'Writes tailored explanations and interactive practice quizzes',
+                    'Your key stays only inside your own browser storage',
                   ].map((item) => (
                     <li key={item} className="flex items-start gap-2.5">
                       <Zap className="mt-0.5 h-4 w-4 shrink-0 text-blush" />
@@ -727,30 +681,30 @@ export default function HomePage({
                     onClick={() => onNavigate('tool')}
                     className="inline-flex h-11 items-center gap-2 rounded-[11px] bg-blush px-5 text-[14.5px] font-semibold text-cobalt transition-opacity hover:opacity-95"
                   >
-                    Open Gemini AI Studio <ArrowRight className="h-4 w-4" />
+                    Open API Key Scanner <ArrowRight className="h-4 w-4" />
                   </button>
                   <button
                     type="button"
                     onClick={onOpenKeyGuide}
-                    className="inline-flex h-11 items-center gap-2 rounded-[11px] border border-white/25 bg-white/10 px-4 text-[14px] font-medium text-white hover:bg-white/15"
+                    className="inline-flex h-11 items-center gap-2 rounded-[11px] border border-white/20 bg-white/10 px-4 text-[14px] font-medium text-white hover:bg-white/15"
                   >
-                    <KeyRound className="h-4 w-4" /> Get free key
+                    How to get a free key
                   </button>
                 </div>
               </div>
             </GlareHover>
           </div>
 
-          {/* Comparison Matrix (COMPARISON_ROWS) */}
-          <AnimatedContent distance={20}>
+          {/* Harmonious Comparison Matrix */}
+          <AnimatedContent distance={18}>
             <div className="overflow-hidden rounded-[22px] bg-white text-espresso shadow-2xl">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline bg-stone-soft/70 px-6 py-4">
                 <div>
-                  <h3 className="font-display text-[19px] font-semibold tracking-[-0.025em] text-espresso">
+                  <h3 className="font-display text-[20px] font-semibold tracking-[-0.02em] text-espresso">
                     How Heisenbug compares
                   </h3>
                   <p className="text-[13px] text-espresso-muted">
-                    Side-by-side against traditional OCR tools and generic AI chatbots
+                    Side-by-side with basic OCR tools and everyday chatbots
                   </p>
                 </div>
                 <button
@@ -758,32 +712,32 @@ export default function HomePage({
                   onClick={() => onNavigate('why')}
                   className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-cobalt hover:underline"
                 >
-                  Full breakdown <ArrowRight className="h-3.5 w-3.5" />
+                  About Heisenbug <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[680px] border-collapse text-left text-[13.5px]">
                   <thead>
                     <tr className="border-b border-hairline bg-stone-soft/30 text-[12px] uppercase tracking-[0.04em] text-espresso-muted">
-                      <th className="px-6 py-3.5 font-semibold">Capability</th>
-                      <th className="bg-emerald-50/70 px-4 py-3.5 font-semibold text-emerald-800">
-                        Zero-Key Local
+                      <th className="px-6 py-3.5 font-semibold">Feature</th>
+                      <th className="bg-cobalt/[0.06] px-4 py-3.5 font-semibold text-cobalt">
+                        Free Mode
                       </th>
-                      <th className="bg-blush-soft/80 px-4 py-3.5 font-semibold text-cobalt">
-                        Gemini Vision
+                      <th className="bg-blush-soft px-4 py-3.5 font-semibold text-espresso">
+                        My API Key
                       </th>
-                      <th className="px-4 py-3.5 font-semibold">Traditional OCR</th>
-                      <th className="px-4 py-3.5 font-semibold">Generic Chatbots</th>
+                      <th className="px-4 py-3.5 font-semibold">Classic OCR</th>
+                      <th className="px-4 py-3.5 font-semibold">Chatbots</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-hairline">
                     {COMPARISON_ROWS.map((row) => (
                       <tr key={row.feature} className="hover:bg-stone-soft/40">
                         <td className="px-6 py-3.5 font-medium text-espresso">{row.feature}</td>
-                        <td className="bg-emerald-50/40 px-4 py-3.5 font-medium text-emerald-900">
+                        <td className="bg-cobalt/[0.04] px-4 py-3.5 font-medium text-cobalt">
                           {row.zeroKey}
                         </td>
-                        <td className="bg-blush-soft/40 px-4 py-3.5 font-medium text-cobalt">
+                        <td className="bg-blush-soft/50 px-4 py-3.5 font-medium text-espresso">
                           {row.gemini}
                         </td>
                         <td className="px-4 py-3.5 text-espresso-muted">{row.traditional}</td>
@@ -808,13 +762,13 @@ export default function HomePage({
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
               <div className="space-y-4">
                 <span className="inline-flex items-center rounded-full border border-white/20 px-3.5 py-1 text-[12.5px] font-medium text-blush">
-                  Frequently asked
+                  Questions
                 </span>
                 <h2 className="weav-subhead text-[clamp(2rem,3.6vw,3rem)] text-white">
-                  Straight answers on privacy, engines, and exports.
+                  Straight answers on privacy, Free Mode, and exports.
                 </h2>
                 <p className="text-[15px] leading-relaxed text-white/70">
-                  Everything about how Zero-Key Local Mode runs offline, how your optional Gemini key is stored, and why we never overwrite code silently.
+                  See how Free Mode keeps files private in your browser, when to add your own Gemini key for handwriting, and why every fix is shown clearly.
                 </p>
                 <div className="pt-2">
                   <button
@@ -822,7 +776,7 @@ export default function HomePage({
                     onClick={() => onNavigate('docs')}
                     className="inline-flex h-10 items-center gap-2 rounded-[10px] border border-white/20 bg-white/5 px-4 text-[13.5px] font-medium text-white hover:bg-white/10"
                   >
-                    <BookOpen className="h-4 w-4 text-blush" /> Open full Docs
+                    <BookOpen className="h-4 w-4 text-blush" /> Open Help Center
                   </button>
                 </div>
               </div>
@@ -838,7 +792,7 @@ export default function HomePage({
                         aria-expanded={isOpen}
                         className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-white/[0.04] sm:px-6"
                       >
-                        <span className="font-display text-[16px] font-medium tracking-[-0.015em] text-white sm:text-[17px]">
+                        <span className="font-display text-[16.5px] font-medium tracking-[-0.015em] text-white sm:text-[17.5px]">
                           {item.q}
                         </span>
                         <ChevronDown
@@ -868,7 +822,7 @@ export default function HomePage({
               </div>
             </div>
 
-            {/* Solo Creator Strip + Local Key Status */}
+            {/* Solo Creator Strip */}
             <div className="grid grid-cols-1 items-center gap-10 border-t border-white/12 pt-14 lg:grid-cols-[1.15fr_0.85fr]">
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center gap-3">
@@ -879,13 +833,13 @@ export default function HomePage({
                     <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-blush">
                       SOLO BUILDER · MUMBAI, IN
                     </p>
-                    <h3 className="font-display text-[24px] font-semibold tracking-[-0.028em] text-white">
+                    <h3 className="font-display text-[24px] font-semibold tracking-[-0.025em] text-white">
                       Built by Shashwat Tripathi
                     </h3>
                   </div>
                 </div>
                 <p className="max-w-[54ch] text-[15px] leading-relaxed text-white/75">
-                  First-year CSE (AI &amp; ML) student crafting practical developer study tools on an iPad in cloud dev environments — built so students stop wasting hours squinting at smudged semicolons in textbook scans.
+                  First-year CSE (AI &amp; ML) student building practical study tools on an iPad in cloud dev environments — so students stop losing hours squinting at blurry textbook scans.
                 </p>
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <a
@@ -901,12 +855,11 @@ export default function HomePage({
                     onClick={() => onNavigate('why')}
                     className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-blush px-4 text-[13.5px] font-semibold text-cobalt hover:opacity-95"
                   >
-                    Why Heisenbug <ArrowRight className="h-3.5 w-3.5" />
+                    About Heisenbug <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>
 
-              {/* Creator Pass + Key Status */}
               <div className="space-y-3 rounded-[20px] border border-white/15 bg-white/[0.04] p-6">
                 <div className="flex items-start justify-between gap-4">
                   <div>
@@ -914,7 +867,7 @@ export default function HomePage({
                       Creator Pass
                     </p>
                     <p className="mt-1 font-display text-[18px] font-semibold text-white">
-                      Heisenbug · v3 Studio
+                      Heisenbug · Studio
                     </p>
                   </div>
                   <svg viewBox="0 0 80 20" className="h-5 w-20 text-blush" aria-hidden="true">
@@ -938,8 +891,8 @@ export default function HomePage({
                     <span className="text-blush">&quot;SOLO BUILDER · MUMBAI, IN&quot;</span>
                   </div>
                   <div>
-                    <span className="text-white/50">engines:</span>{' '}
-                    <span className="text-emerald-300">[&quot;zero-key-local&quot;, &quot;gemini-vision&quot;]</span>
+                    <span className="text-white/50">modes:</span>{' '}
+                    <span className="text-white">[&quot;free-mode&quot;, &quot;my-api-key&quot;]</span>
                   </div>
                   <div>
                     <span className="text-white/50">api_key:</span>{' '}
@@ -953,14 +906,14 @@ export default function HomePage({
                     onClick={() => onNavigate('history')}
                     className="text-white/80 hover:text-blush"
                   >
-                    Open Scan History →
+                    Open My Scans →
                   </button>
                   <button
                     type="button"
                     onClick={onOpenKeyGuide}
                     className="font-medium text-blush hover:underline"
                   >
-                    {apiKey ? 'Key guide' : 'Get free Gemini key'}
+                    {apiKey ? 'Key guide' : 'Get a free Gemini key'}
                   </button>
                 </div>
               </div>

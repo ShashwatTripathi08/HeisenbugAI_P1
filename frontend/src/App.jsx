@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Play } from 'lucide-react';
+import { Compass } from 'lucide-react';
+import Lenis from 'lenis';
 import Navbar from './components/layout/Navbar.jsx';
 import Footer from './components/layout/Footer.jsx';
 import CommandPalette from './components/layout/CommandPalette.jsx';
@@ -33,7 +34,7 @@ const VALID_PAGES = new Set([
 
 function maskApiKey(key = '') {
   const k = key.trim();
-  if (!k) return 'No key (Local)';
+  if (!k) return 'Free Mode';
   if (k.length <= 8) return `${k.slice(0, 2)}…${k.slice(-2)}`;
   return `${k.slice(0, 4)}…${k.slice(-4)}`;
 }
@@ -51,7 +52,7 @@ function seedScans() {
       ...SAMPLES['c-pointers'],
       runId: 's-1',
       timestamp: 'Today, 14:12',
-      apiKeyUsed: 'No key (Local)',
+      apiKeyUsed: 'Free Mode',
     },
     {
       ...SAMPLES['java-oop'],
@@ -97,6 +98,51 @@ export default function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toast, setToast] = useState(null);
+  const lenisRef = useRef(null);
+
+  // Silky Lenis smooth scroll (disabled automatically under prefers-reduced-motion)
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const prefersReduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return undefined;
+
+    let rafId = null;
+    let lenis = null;
+    try {
+      lenis = new Lenis({
+        duration: 1.05,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+        touchMultiplier: 1.15,
+      });
+      lenisRef.current = lenis;
+      const raf = (time) => {
+        lenis.raf(time);
+        rafId = requestAnimationFrame(raf);
+      };
+      rafId = requestAnimationFrame(raf);
+    } catch {
+      lenisRef.current = null;
+    }
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      if (lenis) lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
+
+  // Pause Lenis background scroll whenever a modal overlay is open
+  useEffect(() => {
+    const lenis = lenisRef.current;
+    if (!lenis) return;
+    if (paletteOpen || keyGuideOpen || accountOpen || tourOpen) {
+      lenis.stop();
+    } else {
+      lenis.start();
+    }
+  }, [paletteOpen, keyGuideOpen, accountOpen, tourOpen]);
 
   useEffect(() => {
     try {
@@ -120,13 +166,14 @@ export default function App() {
     const syncFromHash = () => {
       const next = getPageFromHash();
       setPage(next);
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: true });
+      else window.scrollTo({ top: 0, behavior: 'auto' });
     };
     window.addEventListener('hashchange', syncFromHash);
     return () => window.removeEventListener('hashchange', syncFromHash);
   }, []);
 
-  // Global Cmd/Ctrl+K Command Palette shortcut
+  // Global Cmd/Ctrl+K shortcut opens Search Saved Scans palette
   useEffect(() => {
     const onKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -144,17 +191,28 @@ export default function App() {
     window.__hbWeavToast = window.setTimeout(() => setToast(null), 2400);
   }, []);
 
-  const go = useCallback((id, options = {}) => {
-    const target = VALID_PAGES.has(id) ? id : 'home';
-    setPage(target);
-    const nextHash = `#/${target}`;
-    if (window.location.hash !== nextHash) {
-      window.history.pushState(null, '', nextHash);
-    }
-    if (!options.skipScroll) {
+  const scrollToTopSmooth = useCallback(() => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0, { duration: 0.5 });
+    } else {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, []);
+
+  const go = useCallback(
+    (id, options = {}) => {
+      const target = VALID_PAGES.has(id) ? id : 'home';
+      setPage(target);
+      const nextHash = `#/${target}`;
+      if (window.location.hash !== nextHash) {
+        window.history.pushState(null, '', nextHash);
+      }
+      if (!options.skipScroll) {
+        scrollToTopSmooth();
+      }
+    },
+    [scrollToTopSmooth]
+  );
 
   const activeKeyMasked = apiKey.trim() ? maskApiKey(apiKey) : 'Demo key';
 
@@ -165,7 +223,7 @@ export default function App() {
         ...result,
         runId: `s-${Date.now()}`,
         timestamp: `Today, ${time}`,
-        apiKeyUsed: usedKeyMasked || 'No key (Local)',
+        apiKeyUsed: usedKeyMasked || 'Free Mode',
       },
       ...prev,
     ]);
@@ -179,8 +237,12 @@ export default function App() {
       go('tool');
       showToast(`Loaded sample: ${sample.fileName}`);
       window.setTimeout(() => {
-        document.getElementById('studio')?.scrollIntoView({ behavior: 'smooth' });
-      }, 120);
+        const el = document.getElementById('studio');
+        if (el) {
+          if (lenisRef.current) lenisRef.current.scrollTo(el, { offset: -84, duration: 0.65 });
+          else el.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 140);
     },
     [go, showToast]
   );
@@ -190,8 +252,12 @@ export default function App() {
       setReopenedResult({ ...scan, _reopenAt: Date.now() });
       go('tool');
       window.setTimeout(() => {
-        document.getElementById('studio')?.scrollIntoView({ behavior: 'smooth' });
-      }, 120);
+        const el = document.getElementById('studio');
+        if (el) {
+          if (lenisRef.current) lenisRef.current.scrollTo(el, { offset: -84, duration: 0.65 });
+          else el.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 140);
     },
     [go]
   );
@@ -206,7 +272,7 @@ export default function App() {
 
   const handleStartTutorial = useCallback(() => {
     if (page !== 'tool') go('tool', { skipScroll: true });
-    window.setTimeout(() => setTourOpen(true), 160);
+    window.setTimeout(() => setTourOpen(true), 180);
   }, [page, go]);
 
   const handleOpenRulePlayground = useCallback(() => {
@@ -216,7 +282,7 @@ export default function App() {
       lang: 'C',
     });
     go('diff');
-    showToast('Opened OCR Rule Playground');
+    showToast('Opened Fix & Compare');
   }, [go, showToast]);
 
   return (
@@ -318,17 +384,21 @@ export default function App() {
         onOpenCommandPalette={() => setPaletteOpen(true)}
       />
 
-      {/* Floating circular dark tutorial launcher */}
+      {/* Labeled floating Tour pill button (espresso + soft blush icon accent) */}
       {!mobileMenuOpen && (
-        <button
+        <motion.button
           type="button"
           onClick={handleStartTutorial}
-          title="Start quick tutorial"
-          aria-label="Start quick tutorial"
-          className="no-print fixed bottom-4 right-4 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-espresso text-white shadow-[0_16px_40px_rgba(38,35,32,0.32)] transition-transform hover:scale-105 sm:bottom-5 sm:right-5 sm:h-12 sm:w-12"
+          title="Take a quick guided tour"
+          aria-label="Take a quick guided tour"
+          whileHover={{ y: -2, scale: 1.03 }}
+          whileTap={{ scale: 0.97 }}
+          transition={{ type: 'spring', stiffness: 420, damping: 26 }}
+          className="no-print fixed bottom-4 right-4 z-30 inline-flex h-11 items-center gap-2 rounded-full border border-white/12 bg-espresso px-4 text-[13.5px] font-medium text-white shadow-[0_16px_40px_rgba(38,35,32,0.34)] transition-colors hover:bg-[#312d29] sm:bottom-5 sm:right-5"
         >
-          <Play className="ml-0.5 h-3.5 w-3.5 fill-current sm:h-4 sm:w-4" />
-        </button>
+          <Compass className="h-4 w-4 text-blush" />
+          <span>Tour</span>
+        </motion.button>
       )}
 
       <CommandPalette

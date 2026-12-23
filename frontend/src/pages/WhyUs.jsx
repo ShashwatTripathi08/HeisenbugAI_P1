@@ -7,14 +7,13 @@ import {
   KeyRound,
   ShieldCheck,
   Sparkles,
-  WifiOff,
   Zap,
 } from 'lucide-react';
 import {
   AnimatedContent,
   BlurText,
+  HeroTexture,
   SpotlightCard,
-  Squares,
 } from '../components/reactbits';
 import BrandLogo from '../components/ui/BrandLogo.jsx';
 import WovenDivider from '../components/ui/WovenDivider.jsx';
@@ -25,33 +24,33 @@ const BARCODE = [2, 1, 3, 1, 2, 2, 1, 3, 1, 1, 2, 3, 1, 2, 1, 2, 3, 1, 2, 1];
 const PILLARS = [
   {
     icon: Zap,
-    title: 'Zero prompting friction',
-    desc: 'Drop your PDF or screenshot and get clean, structured notes and flashcards immediately — no prompt engineering per lecture.',
+    title: 'Zero prompt typing',
+    desc: 'Drop a PDF or photo and get readable notes, clean code, and flashcards right away — no repeating instructions every lecture.',
   },
   {
     icon: FileCheck2,
-    title: 'Explicit LCS diffs',
-    desc: 'Every repaired semicolon, brace, pointer asterisk, or Python indent is shown line by line so silent logic bugs never slip through.',
+    title: 'See every single fix',
+    desc: 'Every repaired semicolon, brace, pointer asterisk, or Python indent shows up clearly side by side so subtle bugs never sneak through.',
   },
   {
-    icon: WifiOff,
-    title: 'Zero-Key offline first',
-    desc: 'Use Tesseract.js, PDF.js, and 19 deterministic syntax rules right in your browser tab without accounts, keys, or cloud uploads.',
+    icon: Sparkles,
+    title: 'Free Mode built in',
+    desc: 'Scan printed handouts and clean screenshots right inside your browser tab without signing up or adding an API key.',
   },
   {
     icon: KeyRound,
-    title: 'Optional BYOK Gemini Vision',
-    desc: 'When a scan has messy handwriting or skewed shadows, plug in your own free Google AI Studio key directly in the browser.',
+    title: 'Optional Gemini Vision',
+    desc: 'When you have messy handwriting or skewed phone photos, connect your own free Google AI Studio key for smarter image reading.',
   },
   {
     icon: GitCompare,
-    title: 'Built for 6 languages',
-    desc: 'Weighted auto-detection and syntax highlighting tailored for C, C++, Java, Python, JavaScript/TS, and SQL courseware.',
+    title: 'Made for 6 languages',
+    desc: 'Auto-detection, syntax highlighting, and repair rules built for C, C++, Java, Python, JavaScript, and SQL coursework.',
   },
   {
     icon: ShieldCheck,
-    title: 'Private local vault',
-    desc: 'Scan history, preferred repair rules, and any optional API key live strictly inside your own browser localStorage.',
+    title: 'Private scan history',
+    desc: 'Your saved scans, preferred repair rules, and any optional API key stay privately inside your own browser storage.',
   },
 ];
 
@@ -59,21 +58,15 @@ export default function WhyUs({ onNavigate }) {
   return (
     <div className="overflow-x-clip">
       {/* =================================================================
-          BAND 1: COBALT HEADER
+          BAND 1: COBALT HEADER — Organic HeroTexture
           ================================================================= */}
       <section className="relative overflow-hidden bg-cobalt px-5 pb-16 pt-12 text-white sm:px-10 lg:px-16 lg:pb-20 lg:pt-16">
-        <Squares
-          className="pointer-events-auto absolute inset-0 h-full w-full opacity-85"
-          borderColor="rgba(255,255,255,0.075)"
-          hoverFillColor="rgba(250,219,229,0.12)"
-          squareSize={52}
-          speed={0.18}
-        />
+        <HeroTexture className="pointer-events-none absolute inset-0 h-full w-full" />
         <div className="relative z-10 mx-auto max-w-[1080px]">
           <span className="inline-flex items-center rounded-full border border-white/25 bg-white/10 px-3.5 py-1 text-[12.5px] font-medium text-blush">
-            Why Heisenbug
+            About Heisenbug
           </span>
-          <h1 className="weav-display mt-5 max-w-[18ch] text-[clamp(2.4rem,4.8vw,3.95rem)] text-blush">
+          <h1 className="weav-display mt-5 max-w-[18ch] text-[clamp(2.45rem,4.9vw,4rem)] text-blush">
             <BlurText
               text="Built for scanned code, not long chats."
               delay={45}
@@ -83,7 +76,7 @@ export default function WhyUs({ onNavigate }) {
             />
           </h1>
           <p className="mt-5 max-w-[54ch] text-[17.5px] font-light leading-relaxed text-white/88">
-            Classic OCR drops punctuation and flattens indentation. Generic chatbots bury fixed code inside walls of text. Heisenbug gives you two honest engines, transparent diffs, and clean study exports.
+            Basic OCR tools drop punctuation and flatten indentation. Everyday chatbots bury fixed code inside long replies. Heisenbug keeps it simple, honest, and easy to study from.
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
@@ -92,14 +85,14 @@ export default function WhyUs({ onNavigate }) {
               onClick={() => onNavigate?.('no-key')}
               className="inline-flex h-11 items-center gap-2 rounded-[11px] bg-blush px-5 text-[14.5px] font-semibold text-cobalt hover:opacity-95"
             >
-              Try Zero-Key Local <ArrowRight className="h-4 w-4" />
+              Open Free Scanner <ArrowRight className="h-4 w-4" />
             </button>
             <button
               type="button"
               onClick={() => onNavigate?.('tool')}
               className="inline-flex h-11 items-center gap-2 rounded-[11px] border border-white/25 bg-white/10 px-5 text-[14.5px] font-medium text-white hover:bg-white/15"
             >
-              <Sparkles className="h-4 w-4 text-blush" /> Open Gemini AI Studio
+              <KeyRound className="h-4 w-4 text-blush" /> API Key Scanner
             </button>
           </div>
         </div>
@@ -108,16 +101,16 @@ export default function WhyUs({ onNavigate }) {
       <WovenDivider topColor="#2052eb" bottomColor="#fadbe5" accentColor="#262320" variant={0} />
 
       {/* =================================================================
-          BAND 2: BLUSH PILLARS (SpotlightCard grid)
+          BAND 2: BLUSH PILLARS
           ================================================================= */}
       <section className="bg-blush px-5 py-16 text-espresso sm:px-10 lg:px-16 lg:py-20">
         <div className="mx-auto max-w-[1080px] space-y-10">
           <div>
             <span className="weav-pill border-cobalt/25 bg-white/60 text-cobalt">
-              Design principles
+              Why students use it
             </span>
             <h2 className="weav-display mt-4 max-w-[20ch] text-[clamp(2rem,3.6vw,3rem)] text-cobalt">
-              What makes a code scanner actually trustworthy.
+              Made to save time before every lab and exam.
             </h2>
           </div>
 
@@ -134,7 +127,7 @@ export default function WhyUs({ onNavigate }) {
                     <span className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-cobalt text-white">
                       <Icon className="h-4.5 w-4.5" />
                     </span>
-                    <h3 className="font-display text-[19.5px] font-semibold tracking-[-0.025em] text-espresso">
+                    <h3 className="font-display text-[20px] font-semibold tracking-[-0.02em] text-espresso">
                       {item.title}
                     </h3>
                     <p className="mt-2 text-[14px] leading-relaxed text-espresso-muted">
@@ -155,13 +148,12 @@ export default function WhyUs({ onNavigate }) {
           ================================================================= */}
       <section className="bg-stone-bg px-5 py-16 sm:px-10 lg:px-16 lg:py-24">
         <div className="mx-auto max-w-[1080px] space-y-16">
-          {/* Comparison Matrix */}
           <AnimatedContent distance={20}>
             <div className="space-y-6">
               <div>
-                <span className="weav-pill bg-white/70">Comparison matrix</span>
+                <span className="weav-pill bg-white/70">Comparison</span>
                 <h2 className="weav-display mt-4 max-w-[22ch] text-[clamp(1.9rem,3.4vw,2.85rem)] text-espresso">
-                  Heisenbug vs Classic OCR vs Generic Chatbots
+                  Heisenbug vs Classic OCR vs Chatbots
                 </h2>
               </div>
 
@@ -171,29 +163,29 @@ export default function WhyUs({ onNavigate }) {
                     <thead>
                       <tr className="border-b border-hairline bg-stone-soft text-[12px] uppercase tracking-[0.04em] text-espresso-muted">
                         <th className="px-6 py-4 font-semibold">Feature</th>
-                        <th className="bg-emerald-50/80 px-4 py-4 font-semibold text-emerald-800">
-                          Zero-Key Local
+                        <th className="bg-cobalt/[0.06] px-4 py-4 font-semibold text-cobalt">
+                          Free Mode
                         </th>
-                        <th className="bg-blush-soft px-4 py-4 font-semibold text-cobalt">
-                          Gemini Vision
+                        <th className="bg-blush-soft px-4 py-4 font-semibold text-espresso">
+                          My API Key
                         </th>
                         <th className="px-4 py-4 font-semibold">Classic OCR</th>
-                        <th className="px-4 py-4 font-semibold">Generic Chatbots</th>
+                        <th className="px-4 py-4 font-semibold">Chatbots</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-hairline">
                       {COMPARISON_ROWS.map((row) => (
                         <tr key={row.feature} className="hover:bg-stone-soft/50">
                           <td className="px-6 py-3.5 font-medium text-espresso">{row.feature}</td>
-                          <td className="bg-emerald-50/40 px-4 py-3.5 font-medium text-emerald-900">
+                          <td className="bg-cobalt/[0.04] px-4 py-3.5 font-medium text-cobalt">
                             <span className="inline-flex items-center gap-1.5">
-                              <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                              <Check className="h-3.5 w-3.5 shrink-0 text-cobalt" />
                               {row.zeroKey}
                             </span>
                           </td>
-                          <td className="bg-blush-soft/45 px-4 py-3.5 font-medium text-cobalt">
+                          <td className="bg-blush-soft/45 px-4 py-3.5 font-medium text-espresso">
                             <span className="inline-flex items-center gap-1.5">
-                              <Check className="h-3.5 w-3.5 shrink-0 text-cobalt" />
+                              <Check className="h-3.5 w-3.5 shrink-0 text-espresso" />
                               {row.gemini}
                             </span>
                           </td>
@@ -224,7 +216,7 @@ export default function WhyUs({ onNavigate }) {
                         <BrandLogo tone="light" size={26} showWord={false} />
                       </span>
                       <div>
-                        <h2 className="font-display text-[26px] font-semibold tracking-[-0.03em] text-espresso">
+                        <h2 className="font-display text-[26px] font-semibold tracking-[-0.025em] text-espresso">
                           Shashwat Tripathi
                         </h2>
                         <p className="text-[13.5px] font-medium text-cobalt">
@@ -233,7 +225,7 @@ export default function WhyUs({ onNavigate }) {
                       </div>
                     </div>
                     <p className="max-w-[56ch] text-[15px] leading-relaxed text-espresso-muted">
-                      I built Heisenbug on an iPad using cloud dev environments because staring at blurry textbook scans to tell a colon from a semicolon was wasting hours every exam week.
+                      I built Heisenbug on an iPad using cloud dev environments because squinting at blurry textbook scans to tell a colon from a semicolon was wasting hours every exam week.
                     </p>
                   </div>
 
@@ -291,14 +283,14 @@ export default function WhyUs({ onNavigate }) {
                       onClick={() => onNavigate?.('no-key')}
                       className="inline-flex h-10 items-center gap-1.5 rounded-[10px] border border-hairline bg-stone-soft px-4 text-[13.5px] font-medium text-espresso hover:bg-stone-bg"
                     >
-                      Zero-Key Mode
+                      Free Scanner
                     </button>
                     <button
                       type="button"
                       onClick={() => onNavigate?.('tool')}
                       className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-cobalt px-4 text-[13.5px] font-medium text-white hover:bg-cobalt-dark"
                     >
-                      Try the tool <ArrowRight className="h-3.5 w-3.5" />
+                      API Key Scanner <ArrowRight className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </div>

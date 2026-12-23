@@ -1242,8 +1242,8 @@ export function extractStudyNotes(code, lang = 'C') {
 
   if (notes.length === 0) {
     notes.push({
-      label: 'Deterministic local pass',
-      text: `Heisenbug scanned this ${lang} snippet offline using syntax heuristics — double-check variable names and literal values before compiling.`,
+      label: 'Browser syntax check',
+      text: `Heisenbug checked this ${lang} snippet right in your browser using syntax rules — double-check variable names and values before running.`,
     });
   }
   if (formulas.length === 0) {
@@ -1408,7 +1408,7 @@ export async function runBrowserOcr(file, options = {}, onProgress = () => {}) {
 
   // ----- IMAGE PATH (lazy tesseract.js) -----
   if (img) {
-    report('loading', 8, 'Loading offline Tesseract OCR engine…');
+    report('loading', 8, 'Loading built-in Tesseract OCR engine…');
     let createWorker;
     try {
       const tess = await import('tesseract.js');
@@ -1420,13 +1420,13 @@ export async function runBrowserOcr(file, options = {}, onProgress = () => {}) {
 
     let worker = null;
     try {
-      report('init', 18, 'Initializing OCR worker (first run caches language data)…');
+      report('init', 18, 'Starting OCR engine (first run caches language data)…');
       worker = await createWorker(ocrLang, 1, {
         logger: (m) => {
           if (m.status === 'recognizing text') {
             report('ocr', 30 + m.progress * 64, `Recognizing text… ${Math.round(m.progress * 100)}%`);
           } else if (m.status === 'loading language traineddata') {
-            report('loading', 18 + m.progress * 12, 'Downloading language model (cached offline after first run)…');
+            report('loading', 18 + m.progress * 12, 'Loading reading model (saved in browser after first run)…');
           }
         },
       });
@@ -1590,7 +1590,7 @@ export async function runBrowserOcr(file, options = {}, onProgress = () => {}) {
     ? Number((confidences.reduce((s, v) => s + v, 0) / confidences.length).toFixed(1))
     : 82.0;
 
-  report('done', 100, `Scanned ${pagesToRead} page(s) with offline OCR.`);
+  report('done', 100, `Scanned ${pagesToRead} page(s) with built-in browser OCR.`);
   return {
     text: finalText,
     method: 'pdf-ocr',

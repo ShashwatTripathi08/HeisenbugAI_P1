@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, ExternalLink, ShieldCheck, X } from 'lucide-react';
+import { ArrowRight, ExternalLink, Sparkles, X } from 'lucide-react';
 
 export default function ApiKeyGuideModal({ open, onClose, onOpenNoKey }) {
   useEffect(() => {
@@ -27,8 +27,8 @@ export default function ApiKeyGuideModal({ open, onClose, onOpenNoKey }) {
     },
     {
       num: '3',
-      title: 'Paste it inside PDF AI Studio',
-      desc: 'Every AI run uses the key you enter directly from your browser. Only a masked label (e.g. AIza…9f2K) is stored inside local History.',
+      title: 'Paste it inside the API Key Scanner',
+      desc: 'Gemini reads messy handwriting and heavily blurred scans directly from your browser. Only a masked label (e.g. AIza…9f2K) shows up in My Scans.',
     },
   ];
 
@@ -55,7 +55,7 @@ export default function ApiKeyGuideModal({ open, onClose, onOpenNoKey }) {
           >
             <div className="mb-5 flex items-start justify-between gap-4">
               <div>
-                <h2 className="font-display text-[20px] font-semibold tracking-[-0.025em] text-espresso">
+                <h2 className="font-display text-[22px] font-medium tracking-[-0.02em] text-espresso">
                   How to get a Gemini API key
                 </h2>
                 <p className="mt-1 text-[13.5px] text-espresso-muted">
@@ -96,17 +96,18 @@ export default function ApiKeyGuideModal({ open, onClose, onOpenNoKey }) {
               ))}
             </ol>
 
-            {/* Zero-Key Mode fallback callout */}
+            {/* Free Scanner fallback callout */}
             <div className="mt-5 rounded-[14px] border border-cobalt/15 bg-blush-soft/75 p-3.5">
               <div className="flex items-start gap-2.5">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-cobalt" />
+                <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-cobalt" />
                 <div className="min-w-0 flex-1">
                   <p className="text-[13px] font-semibold text-espresso">
-                    Don&apos;t have a key handy?
+                    Don&apos;t want to set up a key?
                   </p>
                   <p className="mt-0.5 text-[12px] leading-relaxed text-espresso-muted">
-                    Try <strong className="font-medium text-espresso">Zero-Key Mode</strong> — run
-                    Tesseract.js OCR and multi-language syntax repair 100% locally in your browser.
+                    Use the <strong className="font-medium text-espresso">Free Scanner</strong> —
+                    scan printed PDFs and paste broken code right in your browser while files stay
+                    private on your device.
                   </p>
                   {onOpenNoKey && (
                     <button
@@ -117,7 +118,7 @@ export default function ApiKeyGuideModal({ open, onClose, onOpenNoKey }) {
                       }}
                       className="mt-2 inline-flex items-center gap-1 text-[12.5px] font-semibold text-cobalt hover:underline"
                     >
-                      Open Zero-Key Local OCR <ArrowRight className="h-3 w-3" />
+                      Open Free Scanner <ArrowRight className="h-3 w-3" />
                     </button>
                   )}
                 </div>

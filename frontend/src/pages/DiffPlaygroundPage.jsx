@@ -218,13 +218,13 @@ export default function DiffPlaygroundPage({ onToast, initialCode, initialLang }
       <section className="no-print bg-cobalt px-5 pb-12 pt-12 text-white sm:px-10 lg:px-16">
         <div className="mx-auto max-w-[1280px]">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-3.5 py-1 text-[12.5px] font-medium text-blush">
-            <Code2 className="h-3.5 w-3.5" /> Live sandbox · {challenges.length} OCR challenges
+            <Code2 className="h-3.5 w-3.5" /> Fix &amp; Compare · {challenges.length} practice snippets
           </span>
           <h1 className="weav-display mt-4 max-w-[20ch] text-[clamp(2.25rem,4.5vw,3.5rem)] text-blush">
-            <BlurText text="Code Diff & OCR Repair Playground" delay={35} as="span" />
+            <BlurText text="Fix & Compare Code" delay={35} as="span" />
           </h1>
-          <p className="mt-3 max-w-[60ch] text-[16.5px] font-normal text-white/85">
-            Edit broken OCR code directly, toggle individual deterministic repair rules on or off, and watch the live diff update on every keystroke—100% locally with zero API keys.
+          <p className="mt-3 max-w-[58ch] text-[16.5px] font-normal text-white/85">
+            Paste messy code, toggle individual repair rules on or off, and compare every line before and after—no API key needed.
           </p>
         </div>
       </section>

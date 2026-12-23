@@ -16,7 +16,6 @@ import {
   HelpCircle,
   Image as ImageIcon,
   KeyRound,
-  Loader2,
   Printer,
   RotateCcw,
   Sparkles,
@@ -31,7 +30,7 @@ import { SAMPLES } from '../data/samples.js';
 import WovenDivider from '../components/ui/WovenDivider.jsx';
 import SegmentedPill from '../components/ui/SegmentedPill.jsx';
 import SoftTiltCard from '../components/ui/SoftTiltCard.jsx';
-import { AnimatedContent, BlurText } from '../components/reactbits';
+import { AnimatedContent, BlurText, LogoLoader } from '../components/reactbits';
 
 const SAMPLE_LIST = [
   SAMPLES['c-pointers'],
@@ -375,7 +374,7 @@ export default function ToolPage({
           bugs,
         };
         if (target.rawFile && !apiKey.trim()) {
-          onToast?.('No API key entered — showing sample preview. Use Zero-Key Local Mode for real offline OCR.');
+          onToast?.('No API key entered — showing sample preview. Try Free Scanner to scan in your browser.');
         }
       }
 
@@ -466,7 +465,7 @@ export default function ToolPage({
         <div className="mx-auto max-w-[1260px]">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-3.5 py-1 text-[12.5px] font-medium text-blush">
-              <Sparkles className="h-3.5 w-3.5" /> Gemini AI Studio · BYOK
+              <Sparkles className="h-3.5 w-3.5" /> API Key Scanner
             </span>
 
             {onStartTutorial && (
@@ -481,13 +480,13 @@ export default function ToolPage({
           </div>
 
           <h1 className="weav-display mt-4 max-w-[19ch] text-[clamp(2.25rem,4.6vw,3.6rem)] text-blush">
-            <BlurText text="Gemini Vision PDF Studio" delay={35} as="span" />
+            <BlurText text="API Key Scanner" delay={35} as="span" />
           </h1>
-          <p className="mt-3 max-w-[58ch] text-[16.5px] font-normal text-white/85">
-            Upload scanned lecture PDFs or blurry whiteboard photos. Reconstruct compiling code, inspect line-by-line diffs, edit Markdown notes, and drill with an interactive quiz.
+          <p className="mt-3 max-w-[56ch] text-[16.5px] font-normal text-white/85">
+            Best for messy handwriting and heavily blurred scans. Use your own free Google Gemini key to rebuild clean code, inspect every fix, and generate study notes.
           </p>
 
-          {/* Quick switch banner to Zero-Key Local Mode */}
+          {/* Quick switch banner to Free Scanner */}
           <button
             type="button"
             onClick={() => onNavigate?.('no-key')}
@@ -499,7 +498,7 @@ export default function ToolPage({
               </span>
               <span>
                 <strong className="font-semibold text-blush">No API key?</strong>{' '}
-                Open Zero-Key Local Mode
+                Open Free Scanner
               </span>
             </span>
             <ArrowRight className="h-4 w-4 shrink-0 text-blush" />
@@ -738,14 +737,16 @@ export default function ToolPage({
                   className="flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-cobalt text-[15px] font-semibold text-white transition-colors hover:bg-cobalt-dark disabled:opacity-75"
                 >
                   {running ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      {phase === 'uploading'
-                        ? 'Inspecting & encoding…'
-                        : phase === 'fixing'
-                        ? `Repairing with ${effectiveModel}…`
-                        : 'Building diff & notes…'}
-                    </>
+                    <span className="inline-flex items-center gap-2.5">
+                      <LogoLoader size={20} tone="light" layout="inline" />
+                      <span>
+                        {phase === 'uploading'
+                          ? 'Inspecting & encoding…'
+                          : phase === 'fixing'
+                          ? `Reading with ${effectiveModel}…`
+                          : 'Building diff & notes…'}
+                      </span>
+                    </span>
                   ) : (
                     <>
                       Fix My PDF <ArrowRight className="h-4 w-4" />
@@ -769,17 +770,13 @@ export default function ToolPage({
                               }}
                               transition={{ duration: 0.35 }}
                               className={`h-full rounded-full ${
-                                done ? 'bg-emerald-500' : current ? 'bg-cobalt' : 'bg-transparent'
+                                done ? 'bg-cobalt' : current ? 'bg-cobalt/70' : 'bg-transparent'
                               }`}
                             />
                           </div>
                           <span
                             className={`flex items-center gap-1 text-[10.5px] font-medium ${
-                              done
-                                ? 'text-emerald-700'
-                                : current
-                                ? 'text-cobalt'
-                                : 'text-espresso-muted'
+                              done || current ? 'text-cobalt' : 'text-espresso-muted'
                             }`}
                           >
                             {done && <Check className="h-3 w-3 shrink-0" />}
@@ -791,7 +788,7 @@ export default function ToolPage({
                   </div>
                 </div>
 
-                {/* Error Notice with Local Mode Escape Hatch */}
+                {/* Error Notice with Free Scanner Escape Hatch */}
                 {runError && (
                   <div className="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-[12.5px] text-rose-800">
                     <div className="flex items-start gap-2">
@@ -804,7 +801,7 @@ export default function ToolPage({
                           onClick={() => onNavigate?.('no-key')}
                           className="font-semibold text-cobalt underline underline-offset-4"
                         >
-                          Run Zero-Key Local OCR instead →
+                          Open Free Scanner instead →
                         </button>
                       </div>
                     </div>
@@ -813,7 +810,30 @@ export default function ToolPage({
               </div>
 
               {/* Right 4-Tab Output Studio */}
-              <div className="flex min-w-0 flex-col rounded-[18px] bg-stone-soft p-5 sm:p-6">
+              <div className="relative flex min-w-0 flex-col rounded-[18px] bg-stone-soft p-5 sm:p-6">
+                <AnimatePresence>
+                  {running && (
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      className="no-print absolute inset-0 z-20 flex flex-col items-center justify-center rounded-[18px] bg-stone-soft/90 p-6 backdrop-blur-[2px]"
+                    >
+                      <LogoLoader
+                        size={58}
+                        tone="cobalt"
+                        label={
+                          phase === 'uploading'
+                            ? 'Inspecting your file…'
+                            : phase === 'fixing'
+                            ? `Scanning with ${effectiveModel}…`
+                            : 'Preparing notes & diff…'
+                        }
+                        sublabel="Rebuilding clean code, spotting scan mistakes, and generating study checks."
+                      />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
                 {/* Output Top Header */}
                 <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-3">
                   <SegmentedPill

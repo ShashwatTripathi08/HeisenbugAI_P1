@@ -1,0 +1,12 @@
+{
+  "name": "heisenbug-root",
+  "private": true,
+  "version": "3.0.0",
+  "description": "Root forwarding scripts for the Heisenbug frontend in ./frontend",
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "preview": "npm --prefix frontend run preview",
+    "install:frontend": "npm --prefix frontend install"
+  }
+}
