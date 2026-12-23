@@ -1,36 +1,50 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, KeyRound, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, KeyRound, ShieldCheck, X } from 'lucide-react';
 
 const STEPS = [
   {
     selector: '[data-tour="upload"]',
-    step: '1 of 4',
-    title: 'Drop your scanned PDF',
-    body: 'Choose a lecture PDF or photo of your code notes. No sample file handy? Tap "Try a sample PDF" to test right away.',
+    page: 'tool',
+    step: '1 of 5',
+    title: 'Drop your scanned PDF or image',
+    body: 'Inside Gemini AI Studio, drop a lecture PDF or handwritten photo—or pick a sample preset to test instant OCR repair.',
   },
   {
     selector: '[data-tour="apikey"]',
-    step: '2 of 4',
-    title: 'Paste your Gemini API key',
-    body: 'Your output runs on whichever key you enter here, so you always stay in control of your usage.',
+    page: 'tool',
+    step: '2 of 5',
+    title: 'Optional: paste your Gemini API key',
+    body: 'Best for blurry or handwritten notes. Your key stays masked in local History so you always control usage.',
     hasKeyLink: true,
   },
   {
     selector: '[data-tour="submit"]',
-    step: '3 of 4',
+    page: 'tool',
+    step: '3 of 5',
     title: 'Click Fix My PDF',
-    body: 'Your scan passes straight to Gemini and comes back as clean notes, repaired code, and a clear list of fixes.',
+    body: 'Heisenbug extracts clean theory notes, side-by-side code diffs, editable Markdown, and a quick study quiz.',
+  },
+  {
+    selector: '[data-tour="nokey"]',
+    page: null,
+    isTopBar: true,
+    step: '4 of 5',
+    title: 'No key? Try Zero-Key Local Mode',
+    body: 'Runs 100% offline in your browser with Tesseract.js OCR, PDF.js, and deterministic syntax repair—no API key or uploads needed.',
+    hasNoKeyLink: true,
   },
   {
     selector: '[data-tour="history"]',
-    step: '4 of 4',
+    page: null,
+    isTopBar: true,
+    step: '5 of 5',
     title: 'Revisit scans in History',
-    body: 'Every processed PDF, your past searches, and which API key you used each time are saved neatly in your personal page.',
+    body: 'Both Zero-Key local scans and Gemini AI Studio runs are saved right in your browser History for instant reopening.',
   },
 ];
 
-export default function TutorialTour({ open, onClose, onOpenKeyGuide }) {
+export default function TutorialTour({ open, onClose, onOpenKeyGuide, onNavigate }) {
   const [index, setIndex] = useState(0);
   const [rect, setRect] = useState(null);
 
@@ -42,13 +56,23 @@ export default function TutorialTour({ open, onClose, onOpenKeyGuide }) {
       setRect(null);
       return;
     }
-    el.scrollIntoView({ behavior: 'instant', block: index === 3 ? 'start' : 'center' });
+    const r0 = el.getBoundingClientRect();
+    // Skip hidden mobile/desktop duplicates
+    if (r0.width === 0 && r0.height === 0) {
+      setRect(null);
+      return;
+    }
+    el.scrollIntoView({ behavior: 'instant', block: step.isTopBar ? 'start' : 'center' });
     const update = () => {
       const r = el.getBoundingClientRect();
+      if (r.width === 0 && r.height === 0) {
+        setRect(null);
+        return;
+      }
       setRect({ top: r.top, left: r.left, width: r.width, height: r.height });
     };
     requestAnimationFrame(update);
-    window.setTimeout(update, 120);
+    window.setTimeout(update, 140);
   }, [index]);
 
   useEffect(() => {
@@ -56,7 +80,14 @@ export default function TutorialTour({ open, onClose, onOpenKeyGuide }) {
       setIndex(0);
       return undefined;
     }
-    measure();
+    const step = STEPS[index];
+    if (step?.page && typeof onNavigate === 'function') {
+      const el = document.querySelector(step.selector);
+      if (!el) {
+        onNavigate(step.page, { skipScroll: true });
+      }
+    }
+    const initTimer = window.setTimeout(measure, 120);
     window.addEventListener('resize', measure);
     window.addEventListener('scroll', measure, { passive: true });
     const onKey = (e) => {
@@ -66,11 +97,12 @@ export default function TutorialTour({ open, onClose, onOpenKeyGuide }) {
     };
     window.addEventListener('keydown', onKey);
     return () => {
+      window.clearTimeout(initTimer);
       window.removeEventListener('resize', measure);
       window.removeEventListener('scroll', measure);
       window.removeEventListener('keydown', onKey);
     };
-  }, [open, measure, onClose]);
+  }, [open, index, measure, onClose, onNavigate]);
 
   if (!open) return null;
 
@@ -79,8 +111,8 @@ export default function TutorialTour({ open, onClose, onOpenKeyGuide }) {
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1200;
   const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
 
-  const cardWidth = Math.min(340, vw - 32);
-  const estCardHeight = step.hasKeyLink ? 245 : 210;
+  const cardWidth = Math.min(350, vw - 32);
+  const estCardHeight = step.hasKeyLink || step.hasNoKeyLink ? 250 : 210;
   let cardTop = vh / 2 - estCardHeight / 2;
   let cardLeft = (vw - cardWidth) / 2;
 
@@ -98,10 +130,10 @@ export default function TutorialTour({ open, onClose, onOpenKeyGuide }) {
   return (
     <AnimatePresence>
       <div className="no-print fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Quick tutorial">
-        {/* Click-catcher backdrop (dimming comes from the spotlight cutout shadow so the active element stays crisp & bright) */}
+        {/* Click-catcher backdrop */}
         <div onClick={onClose} className="fixed inset-0" />
 
-        {/* Animated spotlight highlight frame */}
+        {/* Animated spotlight highlight frame (blush border on top-bar targets) */}
         {rect ? (
           <motion.div
             initial={false}
@@ -112,10 +144,12 @@ export default function TutorialTour({ open, onClose, onOpenKeyGuide }) {
               height: rect.height + pad * 2,
             }}
             transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-            className={`pointer-events-none fixed rounded-2xl border-2 ${index === 3 ? 'border-blush' : 'border-cobalt'} shadow-[0_0_0_9999px_rgba(38,35,32,0.52)]`}
+            className={`pointer-events-none fixed rounded-2xl border-2 ${
+              step.isTopBar ? 'border-blush' : 'border-cobalt'
+            } shadow-[0_0_0_9999px_rgba(38,35,32,0.52)]`}
           />
         ) : (
-          <div className="pointer-events-none fixed inset-0 bg-espresso/50" />
+          <div className="pointer-events-none fixed inset-0 bg-espresso/52" />
         )}
 
         {/* Gliding explanation card */}
@@ -137,19 +171,46 @@ export default function TutorialTour({ open, onClose, onOpenKeyGuide }) {
             </button>
           </div>
 
-          <h3 className="font-display text-[17px] font-medium tracking-[-0.02em] text-espresso">{step.title}</h3>
+          <h3 className="font-display text-[17px] font-semibold tracking-[-0.02em] text-espresso">
+            {step.title}
+          </h3>
           <p className="mt-1.5 text-[13.5px] leading-relaxed text-espresso-muted">{step.body}</p>
 
           {step.hasKeyLink && (
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenKeyGuide?.();
+                }}
+                className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-cobalt hover:underline"
+              >
+                <KeyRound className="h-3.5 w-3.5" /> Get a free Gemini key
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onNavigate?.('no-key');
+                }}
+                className="inline-flex items-center gap-1 text-[12.5px] font-medium text-espresso-muted hover:text-cobalt hover:underline"
+              >
+                Or use Zero-Key Mode
+              </button>
+            </div>
+          )}
+
+          {step.hasNoKeyLink && (
             <button
               type="button"
               onClick={() => {
                 onClose();
-                onOpenKeyGuide();
+                onNavigate?.('no-key');
               }}
               className="mt-3 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-cobalt hover:underline"
             >
-              <KeyRound className="h-3.5 w-3.5" /> How do I create a Gemini API key?
+              <ShieldCheck className="h-3.5 w-3.5" /> Open Zero-Key Local OCR now
             </button>
           )}
 

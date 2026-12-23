@@ -1,19 +1,76 @@
 /* ============================================================================
-   Real Client-Side Heuristic OCR Syntax Healer + Syntax Highlighter
-   Powers the live "Paste Raw OCR" tab right in the browser (no backend needed!)
+   Heisenbug Syntax Highlighter, Markdown & HTML Exporters, and Raw OCR Healer
+   Supports C, C++, Java, Python, JavaScript, TypeScript, and SQL.
    ============================================================================ */
 
+import { healCodeWithRules, generateFlashcards } from './offlineEngine.js';
+
 export function escapeHtml(str) {
-  return String(str)
+  return String(str ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 }
 
-export function highlightCode(code) {
-  let html = escapeHtml(code);
+const KEYWORD_SETS = {
+  common: [
+    'int', 'void', 'char', 'float', 'double', 'long', 'short', 'bool', 'boolean', 'byte',
+    'return', 'for', 'while', 'do', 'if', 'elif', 'else', 'switch', 'case', 'default', 'break', 'continue',
+    'class', 'extends', 'implements', 'interface', 'abstract', 'public', 'private', 'protected',
+    'static', 'final', 'const', 'let', 'var', 'function', 'async', 'await', 'new', 'delete',
+    'def', 'struct', 'enum', 'typedef', 'union', 'sizeof', 'explicit', 'virtual', 'override',
+    'nullptr', 'NULL', 'null', 'undefined', 'true', 'false', 'True', 'False', 'None',
+    'using', 'namespace', 'template', 'typename', 'import', 'from', 'export', 'as', 'in', 'is', 'not', 'and', 'or',
+    'try', 'catch', 'except', 'finally', 'throw', 'throws', 'raise', 'with', 'pass', 'yield', 'lambda', 'self', 'this', 'super',
+    'type', 'readonly', 'keyof', 'typeof', 'instanceof', 'of',
+  ],
+  sql: [
+    'SELECT', 'FROM', 'WHERE', 'INNER', 'LEFT', 'RIGHT', 'FULL', 'CROSS', 'OUTER', 'JOIN', 'ON',
+    'GROUP', 'BY', 'ORDER', 'HAVING', 'LIMIT', 'OFFSET', 'DISTINCT', 'AS', 'AND', 'OR', 'NOT',
+    'IN', 'IS', 'NULL', 'LIKE', 'ILIKE', 'BETWEEN', 'CASE', 'WHEN', 'THEN', 'ELSE', 'END',
+    'INSERT', 'INTO', 'VALUES', 'UPDATE', 'SET', 'DELETE', 'CREATE', 'TABLE', 'DROP', 'ALTER',
+    'UNION', 'ALL', 'EXISTS', 'ASC', 'DESC', 'WITH', 'OVER', 'PARTITION',
+  ],
+};
+
+const TYPE_TOKENS = [
+  'Shape', 'Circle', 'Node', 'ListNode', 'TreeNode', 'String', 'string', 'System', 'Scanner',
+  'ArrayList', 'HashMap', 'HashSet', 'List', 'Map', 'Set', 'Object', 'Integer', 'Double',
+  'Promise', 'Array', 'JSON', 'Math', 'console', 'document', 'window', 'Error',
+  'std', 'vector', 'unordered_map', 'unordered_set', 'pair', 'queue', 'stack', 'cout', 'cin', 'endl',
+  'printf', 'scanf', 'malloc', 'calloc', 'realloc', 'free', 'fopen', 'fclose', 'FILE',
+  'main', 'binary_search', 'print', 'len', 'range', 'enumerate', 'append',
+  'COUNT', 'SUM', 'AVG', 'MIN', 'MAX', 'COALESCE', 'ROW_NUMBER', 'RANK',
+];
+
+const KW_REGEX = new RegExp(`\\b(${KEYWORD_SETS.common.join('|')})\\b`, 'g');
+const SQL_KW_REGEX = new RegExp(`\\b(${KEYWORD_SETS.sql.join('|')})\\b`, 'gi');
+const TYPE_REGEX = new RegExp(`\\b(${TYPE_TOKENS.join('|')})\\b`, 'g');
+
+function detectHighlightFamily(code, language) {
+  const lang = String(language || 'auto').toLowerCase();
+  if (lang === 'sql') return 'sql';
+  if (lang === 'python' || lang === 'py') return 'python';
+  if (lang === 'auto') {
+    if (/\bSELECT\b[\s\S]{1,120}\bFROM\b/i.test(code)) return 'sql';
+    if (/^\s*def\s+\w+\s*\(/m.test(code) && !/[;{}]\s*$/m.test(code)) return 'python';
+  }
+  return 'clike';
+}
+
+/**
+ * Rich, safe HTML syntax highlighter for C, C++, Java, Python, JS, TS, and SQL.
+ * @param {string} code
+ * @param {string} language
+ * @returns {string}
+ */
+export function highlightCode(code, language = 'auto') {
+  const raw = String(code ?? '');
+  const family = detectHighlightFamily(raw, language);
+  let html = escapeHtml(raw);
   const stashed = [];
+
   const toAlpha = (n) => {
     let s = '';
     let x = n;
@@ -23,180 +80,122 @@ export function highlightCode(code) {
     } while (x >= 0);
     return s;
   };
+
   const stash = (cls, match) => {
-    const key = `@@HBTOK_${toAlpha(stashed.length)}@@`;
+    const key = `\u0000HBTOK_${toAlpha(stashed.length)}\u0000`;
     stashed.push([key, `<span class="${cls}">${match}</span>`]);
     return key;
   };
 
-  html = html.replace(/(\/\/[^\n]*|#include\s+&lt;[^&]+&gt;|#[^\n]*)/g, (m) =>
-    m.startsWith('#include') ? stash('tok-meta', m) : stash('tok-cmt', m)
+  // 1. Comments & preprocessor / annotation lines
+  if (family === 'sql') {
+    html = html.replace(/(\/\*[\s\S]*?\*\/|--[^\n]*)/g, (m) => stash('tok-cmt', m));
+  } else if (family === 'python') {
+    html = html.replace(/(#[^\n]*)/g, (m) => stash('tok-cmt', m));
+    html = html.replace(/(^\s*@[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)/gm, (m) => stash('tok-meta', m));
+  } else {
+    html = html.replace(/(\/\*[\s\S]*?\*\/|\/\/[^\n]*|#include\s+&lt;[^&]+&gt;|#include\s+&quot;[^&]+&quot;|#(?:define|pragma|ifdef|ifndef|endif)[^\n]*)/g, (m) =>
+      m.startsWith('#') ? stash('tok-meta', m) : stash('tok-cmt', m)
+    );
+    html = html.replace(/(^|[\s(])(@[A-Za-z_]\w*)/gm, (_, lead, ann) => `${lead}${stash('tok-meta', ann)}`);
+  }
+
+  // 2. Strings (double, single, backtick template literals)
+  html = html.replace(/(&quot;(?:\\.|[^&\n])*?&quot;|'(?:\\.|[^'\n])*?'|`(?:\\.|[^`])*?`)/g, (m) =>
+    stash('tok-str', m)
   );
-  html = html.replace(/(&quot;(?:\\.|[^&])*?&quot;|'(?:\\.|[^'])*?')/g, (m) => stash('tok-str', m));
-  html = html.replace(
-    /\b(int|void|char|float|double|return|for|while|if|elif|else|class|extends|public|private|static|new|def|struct|const|explicit|nullptr|using|namespace|import|from|let|function)\b/g,
-    '<span class="tok-kw">$1</span>'
-  );
-  html = html.replace(/\b(Shape|Circle|Node|String|System|std|cout|printf|scanf|main|binary_search)\b/g, '<span class="tok-type">$1</span>');
-  html = html.replace(/\b(\d+)\b/g, '<span class="tok-num">$1</span>');
+
+  // 3. Keywords (SQL uses case-insensitive SQL set; others use common multi-lang set)
+  if (family === 'sql') {
+    html = html.replace(SQL_KW_REGEX, '<span class="tok-kw">$1</span>');
+  } else {
+    html = html.replace(KW_REGEX, '<span class="tok-kw">$1</span>');
+  }
+
+  // 4. Known types, namespaces & built-ins
+  html = html.replace(TYPE_REGEX, '<span class="tok-type">$1</span>');
+
+  // 5. Numbers (hex, float, int)
+  html = html.replace(/\b(0x[0-9a-fA-F]+|\d+\.\d+|\d+)\b/g, '<span class="tok-num">$1</span>');
+
+  // Restore stashed tokens in reverse order (function replacement avoids $&/$1 pitfalls)
   for (let i = stashed.length - 1; i >= 0; i--) {
-    html = html.replace(stashed[i][0], stashed[i][1]);
+    html = html.replace(stashed[i][0], () => stashed[i][1]);
   }
   return html;
 }
 
+const LANG_EXT_MAP = {
+  Python: 'py',
+  Java: 'java',
+  'C++': 'cpp',
+  C: 'c',
+  JavaScript: 'js',
+  TypeScript: 'ts',
+  SQL: 'sql',
+};
+
+/**
+ * Legacy-compatible wrapper powered by the full offlineEngine rule pipeline.
+ * @param {string} rawText
+ * @param {string} language
+ */
 export function healRawOcrText(rawText, language = 'auto') {
-  const inputLines = rawText.replace(/\r\n/g, '\n').split('\n');
-  const healedLines = [];
-  const bugs = [];
+  const result = healCodeWithRules(rawText, { language, autoIndent: true });
+  const ext = LANG_EXT_MAP[result.language] || 'txt';
+  const flashcards = generateFlashcards(result.healedCode, result.language, result.notes);
 
-  const isPython =
-    language === 'python' ||
-    (language === 'auto' && /(^\s*def\s+|^\s*elif\s+|print\()/m.test(rawText) && !/[;{}]\s*$/m.test(rawText));
+  const quiz = flashcards.slice(0, 3).map((fc, idx) => ({
+    q: fc.q,
+    options: [
+      fc.a,
+      idx === 0
+        ? 'OCR never alters syntax characters when scanning code.'
+        : 'It only affects code comments and Markdown formatting.',
+      'It forces the runtime to switch programming languages automatically.',
+      'It disables compiler warnings across all source files.',
+    ],
+    answer: 0,
+    explain: fc.a,
+  }));
 
-  const detectedLang =
-    language !== 'auto'
-      ? language.toUpperCase().replace('CPP', 'C++')
-      : isPython
-      ? 'Python'
-      : /System\.out|public\s+class|@Override|aOverride/.test(rawText)
-      ? 'Java'
-      : /std::|iostream|nullptr|struct\s+Node/.test(rawText)
-      ? 'C++'
-      : 'C';
-
-  inputLines.forEach((orig, idx) => {
-    let fixed = orig;
-    const lineNum = idx + 1;
-    const reasons = [];
-
-    if (/^#include\s*\(/.test(fixed)) {
-      fixed = fixed.replace(/^#include\s*\(/, '#include <');
-      reasons.push('Restored angle bracket < on #include directive.');
-    }
-    if (/aOverride/.test(fixed)) {
-      fixed = fixed.replace(/aOverride/g, '@Override');
-      reasons.push("Recovered '@' symbol in @Override annotation.");
-    }
-    if (/Stringl\]/.test(fixed)) {
-      fixed = fixed.replace(/Stringl\]/g, 'String[]');
-      reasons.push("Fixed OCR misread 'l' → '[' inside String[].");
-    }
-    if (/class\s+\w+\s+extend\s+/.test(fixed)) {
-      fixed = fixed.replace(/\bextend\b/, 'extends');
-      reasons.push("Restored missing 's' in Java extends keyword.");
-    }
-    if (/\|\s*$/.test(fixed) && /\b(for|while|if|class|void|int|public)\b/.test(fixed)) {
-      fixed = fixed.replace(/\|\s*$/, '{');
-      reasons.push('Converted trailing pipe (|) into opening brace ({).');
-    }
-    if (/›/.test(fixed)) {
-      fixed = fixed.replace(/›/g, '>');
-      reasons.push('Normalized guillemet (›) back to arrow/comparison operator (>).');
-    }
-    if (/std::cout\s+<(?!<)/.test(fixed)) {
-      fixed = fixed.replace(/std::cout\s+<([^<])/g, 'std::cout << $1');
-      reasons.push('Restored double stream insertion operator (<<).');
-    }
-    if (isPython) {
-      if (/\bmid\s*=\s*\([^)]+\)\s*\/(?!\/)\s*2/.test(fixed)) {
-        fixed = fixed.replace(/\/(?!\/)\s*2/, '// 2');
-        reasons.push('Converted float division (/) into Python floor division (//).');
-      }
-      if (/^\s*(if|elif|while)\b.*[^=!<>=]=(?!=).*;\s*$/.test(fixed)) {
-        fixed = fixed.replace(/([^=!<>])=(?!=)/, '$1==').replace(/;\s*$/, ':');
-        reasons.push('Fixed assignment = → == and trailing ; → : in Python condition.');
-      }
-    } else {
-      if (/for\s*\([^)]*:[^)]*\)/.test(fixed)) {
-        fixed = fixed.replace(/for\s*\(([^)]*)\)/, (_, inner) => `for (${inner.replace(/:/g, ';')})`);
-        reasons.push('Replaced colons (:) with semicolons (;) inside for-loop header.');
-      }
-      if (/=\s*\(([^)]+)\)\s*[:;]?$/.test(fixed) && /arr|\[/.test(fixed)) {
-        fixed = fixed.replace(/=\s*\(([^)]+)\)/, '= {$1}');
-        reasons.push('Restored curly braces ({}) on array initializer.');
-      }
-      if (/:\s*$/.test(fixed) && !/\b(case|default|public|private|protected)\b/.test(fixed)) {
-        fixed = fixed.replace(/:\s*$/, ';');
-        reasons.push('Converted degraded trailing colon (:) back to semicolon (;).');
-      }
-    }
-
-    if (fixed !== orig) {
-      bugs.push({
-        line: lineNum,
-        category: detectedLang === 'Python' ? 'PYTHON SYNTAX' : 'OCR REPAIR',
-        before: orig.trim() || orig,
-        after: fixed.trim() || fixed,
-        reason: reasons.join(' '),
-      });
-    }
-    healedLines.push(fixed);
-  });
-
-  // Gentle auto-indent pass for flat Python blocks
-  if (isPython) {
-    let indent = 0;
-    for (let i = 0; i < healedLines.length; i++) {
-      const trimmed = healedLines[i].trim();
-      if (!trimmed) continue;
-      if (/^(elif|else)\b/.test(trimmed)) indent = Math.max(0, indent - 1);
-      const expected = `${'    '.repeat(indent)}${trimmed}`;
-      if (healedLines[i] !== expected && !bugs.some((b) => b.line === i + 1)) {
-        bugs.push({
-          line: i + 1,
-          category: 'INDENT',
-          before: healedLines[i],
-          after: expected,
-          reason: 'Reconstructed lost 4-space Python indentation from block header.',
-        });
-      }
-      healedLines[i] = expected;
-      if (trimmed.endsWith(':')) indent += 1;
-      else if (/^return\b/.test(trimmed) && indent > 1) indent = Math.max(1, indent - 1);
-    }
-  }
-
-  const healedCode = healedLines.join('\n');
   return {
     id: `custom-${Date.now()}`,
     fileName: 'pasted_ocr_snippet.txt',
-    fileSize: `${rawText.length} chars`,
+    fileSize: `${String(rawText || '').length} chars`,
     pages: 1,
-    language: detectedLang,
-    badge: 'Live Heuristic',
-    title: `Live Repair — ${detectedLang} Snippet`,
-    topic: 'Client-side instant OCR syntax normalization',
-    summary: bugs.length
-      ? `Detected and repaired ${bugs.length} likely OCR syntax defect${bugs.length === 1 ? '' : 's'} instantly in browser.`
-      : 'No common OCR corruption patterns found — snippet already looks clean.',
-    duration: '0.04s',
-    confidence: bugs.length ? '94.8%' : '99.0%',
+    language: result.language,
+    badge: 'Zero-Key Local',
+    title: `Live Repair — ${result.language} Snippet`,
+    topic: 'Client-side deterministic OCR syntax normalization',
+    summary: result.bugs.length
+      ? `Detected and repaired ${result.bugs.length} OCR syntax defect${result.bugs.length === 1 ? '' : 's'} locally across ${result.stats.fixedLines} line${result.stats.fixedLines === 1 ? '' : 's'}.`
+      : 'No common OCR corruption patterns found — snippet looks clean.',
+    duration: '0.02s',
+    confidence: `${result.stats.confidence}%`,
     theory: [
-      { label: 'Instant browser pass', text: 'Your pasted snippet was analyzed and healed locally using deterministic grammar rules.' },
-      { label: 'Next step (backend)', text: 'Connect the Gemini multimodal API via FastAPI/Cloud Run for full deep semantic reconstruction & PDF page vision.' },
-    ],
-    formulas: [`Lines scanned: ${inputLines.length}`, `Defects fixed: ${bugs.length}`, `Detected: ${detectedLang}`],
-    codeLabel: `repaired.${detectedLang === 'Python' ? 'py' : detectedLang === 'Java' ? 'java' : detectedLang === 'C++' ? 'cpp' : 'c'}`,
-    rawOcr: rawText,
-    code: healedCode,
-    bugs,
-    quiz: [
+      ...result.notes,
       {
-        q: `In this ${detectedLang} snippet, why does Heisenbug show a diff instead of silently overwriting code?`,
-        options: [
-          'So you can verify every character repair before compiling or submitting',
-          'Because compilers cannot read Markdown',
-          'To make the response longer',
-          'Only for dark mode',
-        ],
-        answer: 0,
-        explain: 'Transparent line-by-line diffs prevent silent logic changes from OCR smudges.',
+        label: 'Upgrade path',
+        text: 'Switch to Gemini Vision Studio for severely degraded photos, cursive handwriting, or multi-column textbook scans.',
       },
     ],
+    formulas: [
+      ...result.formulas,
+      `Defects fixed: ${result.bugs.length}`,
+      `Rules triggered: ${result.stats.rulesTriggered}`,
+    ],
+    codeLabel: `repaired.${ext}`,
+    rawOcr: rawText,
+    code: result.healedCode,
+    bugs: result.bugs,
+    quiz,
   };
 }
 
+/**
+ * Generates clean Markdown study notes export.
+ */
 export function buildMarkdown(res, opts = { theory: true, code: true, diff: true, quiz: true }) {
   const lines = [
     `# ${res.title}`,
@@ -215,18 +214,249 @@ export function buildMarkdown(res, opts = { theory: true, code: true, diff: true
     lines.push('');
   }
   if (opts.code && res.code) {
-    const lang = res.language.toLowerCase().replace('c++', 'cpp');
-    lines.push('## Verified Code', '', `\`\`\`${lang}`, res.code, '```', '');
+    const langFence = String(res.language || '')
+      .toLowerCase()
+      .replace('c++', 'cpp')
+      .replace('javascript', 'js')
+      .replace('typescript', 'ts');
+    lines.push('## Verified Code', '', `\`\`\`${langFence}`, res.code, '```', '');
   }
   if (opts.diff && res.bugs?.length) {
     lines.push('## OCR Repair Log', '');
-    res.bugs.forEach((b) => lines.push(`- **Line ${b.line} (${b.category}):** \`${b.before}\` → \`${b.after}\` — ${b.reason}`));
+    res.bugs.forEach((b) =>
+      lines.push(`- **Line ${b.line} (${b.category}):** \`${b.before}\` → \`${b.after}\` — ${b.reason}`)
+    );
     lines.push('');
   }
   if (opts.quiz && res.quiz?.length) {
-    lines.push('## Viva Self-Check', '');
+    lines.push('## Self-Check Review', '');
     res.quiz.forEach((item, i) => lines.push(`${i + 1}. ${item.q}`));
     lines.push('');
   }
   return lines.join('\n');
+}
+
+/**
+ * Generates a standalone, printable, styled HTML study guide export.
+ * @param {object} res
+ * @param {{ theory?: boolean, code?: boolean, diff?: boolean, quiz?: boolean }} opts
+ * @returns {string}
+ */
+export function buildHtmlExport(res, opts = { theory: true, code: true, diff: true, quiz: true }) {
+  const title = escapeHtml(res.title || 'Heisenbug Study Sheet');
+  const fileName = escapeHtml(res.fileName || 'snippet');
+  const lang = escapeHtml(res.language || 'Code');
+  const conf = escapeHtml(res.confidence || '—');
+  const summary = escapeHtml(res.summary || '');
+
+  const theoryHtml =
+    opts.theory && res.theory?.length
+      ? `<section class="card">
+          <h2>Core Concepts</h2>
+          <ul class="concept-list">
+            ${res.theory
+              .map(
+                (t) =>
+                  `<li><strong>${escapeHtml(t.label)}:</strong> ${escapeHtml(t.text)}</li>`
+              )
+              .join('')}
+          </ul>
+          ${
+            res.formulas?.length
+              ? `<div class="chips">${res.formulas
+                  .map((f) => `<span class="chip"><code>${escapeHtml(f)}</code></span>`)
+                  .join('')}</div>`
+              : ''
+          }
+        </section>`
+      : '';
+
+  const codeHtml =
+    opts.code && res.code
+      ? `<section class="card code-card">
+          <div class="card-head">
+            <h2>Verified Code</h2>
+            <span class="badge">${escapeHtml(res.codeLabel || lang)}</span>
+          </div>
+          <pre class="code-block"><code>${highlightCode(res.code, res.language)}</code></pre>
+        </section>`
+      : '';
+
+  const diffHtml =
+    opts.diff && res.bugs?.length
+      ? `<section class="card">
+          <h2>OCR Repair Log (${res.bugs.length})</h2>
+          <table>
+            <thead>
+              <tr><th>Line</th><th>Category</th><th>Before</th><th>After</th><th>Reason</th></tr>
+            </thead>
+            <tbody>
+              ${res.bugs
+                .map(
+                  (b) => `<tr>
+                    <td class="num">${escapeHtml(b.line)}</td>
+                    <td><span class="tag">${escapeHtml(b.category)}</span></td>
+                    <td><code class="del">${escapeHtml(b.before)}</code></td>
+                    <td><code class="add">${escapeHtml(b.after)}</code></td>
+                    <td>${escapeHtml(b.reason)}</td>
+                  </tr>`
+                )
+                .join('')}
+            </tbody>
+          </table>
+        </section>`
+      : '';
+
+  const quizHtml =
+    opts.quiz && res.quiz?.length
+      ? `<section class="card">
+          <h2>Self-Check Review</h2>
+          <ol class="quiz-list">
+            ${res.quiz
+              .map((q) => {
+                const answerText = q.a || (Array.isArray(q.options) ? q.options[q.answer ?? 0] : '');
+                return `<li>
+                  <p class="q">${escapeHtml(q.q)}</p>
+                  ${
+                    answerText
+                      ? `<details><summary>Show answer</summary><p class="a">${escapeHtml(
+                          q.explain || answerText
+                        )}</p></details>`
+                      : ''
+                  }
+                </li>`;
+              })
+              .join('')}
+          </ol>
+        </section>`
+      : '';
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>${title} — Heisenbug</title>
+  <style>
+    :root {
+      --cobalt: #2052eb;
+      --blush: #fadbe5;
+      --stone: #e7e7e2;
+      --espresso: #262320;
+      --muted: #5f5b55;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: #f5f5f2;
+      color: var(--espresso);
+      line-height: 1.55;
+    }
+    header {
+      background: var(--cobalt);
+      color: #fff;
+      padding: 40px 24px 36px;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    .eyebrow {
+      display: inline-block;
+      background: rgba(255,255,255,0.16);
+      color: var(--blush);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0 0 8px; font-size: 30px; letter-spacing: -0.03em; line-height: 1.15; }
+    .meta { font-size: 14px; color: rgba(255,255,255,0.86); display: flex; flex-wrap: wrap; gap: 14px; }
+    main { padding: 28px 24px 48px; }
+    .card {
+      background: #fff;
+      border: 1px solid rgba(38,35,32,0.1);
+      border-radius: 18px;
+      padding: 22px 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.03);
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+    h2 { margin: 0 0 12px; font-size: 18px; letter-spacing: -0.02em; }
+    .card-head h2 { margin: 0; }
+    .badge {
+      background: var(--blush);
+      color: var(--espresso);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-weight: 600;
+    }
+    .concept-list { margin: 0; padding-left: 18px; }
+    .concept-list li { margin-bottom: 8px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .chip { background: var(--stone); padding: 4px 10px; border-radius: 8px; font-size: 12.5px; }
+    .code-block {
+      margin: 0;
+      padding: 18px;
+      background: var(--espresso);
+      color: #f5f5f2;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+    .tok-kw { color: #93c5fd; }
+    .tok-type { color: #fadbe5; }
+    .tok-str { color: #bff3a5; }
+    .tok-num { color: #f7dbc3; }
+    .tok-meta { color: #a5f0f3; }
+    .tok-cmt { color: #9ca3af; font-style: italic; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid rgba(38,35,32,0.1); vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    td.num { font-family: "JetBrains Mono", monospace; font-weight: 600; white-space: nowrap; }
+    .tag { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: var(--blush); color: var(--espresso); }
+    code.del { color: #991b1b; background: #fee2e2; padding: 1px 5px; border-radius: 4px; font-family: "JetBrains Mono", monospace; font-size: 12px; }
+    code.add { color: #166534; background: #dcfce7; padding: 1px 5px; border-radius: 4px; font-family: "JetBrains Mono", monospace; font-size: 12px; }
+    .quiz-list { margin: 0; padding-left: 20px; }
+    .quiz-list li { margin-bottom: 12px; }
+    .q { margin: 0 0 4px; font-weight: 600; }
+    details summary { cursor: pointer; font-size: 13px; color: var(--cobalt); font-weight: 500; }
+    .a { margin: 6px 0 0; font-size: 13.5px; color: var(--muted); }
+    footer { text-align: center; color: var(--muted); font-size: 12px; padding: 0 24px 36px; }
+    @media print {
+      body { background: #fff; }
+      header { padding: 24px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .card { box-shadow: none; break-inside: avoid; border-color: #d6d3d1; }
+      .code-block { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      details { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <span class="eyebrow">Heisenbug Study Sheet</span>
+      <h1>${title}</h1>
+      <div class="meta">
+        <span>Source: <strong>${fileName}</strong></span>
+        <span>Language: <strong>${lang}</strong></span>
+        <span>Confidence: <strong>${conf}</strong></span>
+      </div>
+      ${summary ? `<p style="margin:12px 0 0;max-width:720px;color:rgba(255,255,255,0.9);font-size:14.5px;">${summary}</p>` : ''}
+    </div>
+  </header>
+  <main class="wrap">
+    ${theoryHtml}
+    ${codeHtml}
+    ${diffHtml}
+    ${quizHtml}
+  </main>
+  <footer>Generated by Heisenbug · Local-first code recovery & study suite</footer>
+</body>
+</html>`;
 }

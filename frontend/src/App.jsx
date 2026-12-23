@@ -1,276 +1,360 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, Play } from 'lucide-react';
-import WeavHome, { maskApiKey } from './components/WeavHome.jsx';
+import { Play } from 'lucide-react';
+import Navbar from './components/layout/Navbar.jsx';
+import Footer from './components/layout/Footer.jsx';
+import CommandPalette from './components/layout/CommandPalette.jsx';
 import TutorialTour from './components/TutorialTour.jsx';
 import ApiKeyGuideModal from './components/ApiKeyGuideModal.jsx';
 import AccountModal from './components/AccountModal.jsx';
-import BrandLogo from './components/ui/BrandLogo.jsx';
+import HomePage from './pages/HomePage.jsx';
+import ToolPage from './pages/ToolPage.jsx';
+import NoKeyStudioPage from './pages/NoKeyStudioPage.jsx';
+import DiffPlaygroundPage from './pages/DiffPlaygroundPage.jsx';
+import CheatSheetsPage from './pages/CheatSheetsPage.jsx';
 import PersonalHistory from './pages/PersonalHistory.jsx';
 import WhyUs from './pages/WhyUs.jsx';
+import DocsPage from './pages/DocsPage.jsx';
 import { SAMPLES } from './data/samples.js';
 
 const STORAGE_SCANS = 'hb_weav_scans';
 const STORAGE_KEY = 'hb_weav_apikey';
 
+const VALID_PAGES = new Set([
+  'home',
+  'tool',
+  'no-key',
+  'diff',
+  'cheat-sheets',
+  'history',
+  'why',
+  'docs',
+]);
+
+function maskApiKey(key = '') {
+  const k = key.trim();
+  if (!k) return 'No key (Local)';
+  if (k.length <= 8) return `${k.slice(0, 2)}…${k.slice(-2)}`;
+  return `${k.slice(0, 4)}…${k.slice(-4)}`;
+}
+
+function getPageFromHash() {
+  if (typeof window === 'undefined') return 'home';
+  const raw = window.location.hash.replace(/^#\/?/, '').split('?')[0].trim().toLowerCase();
+  if (!raw) return 'home';
+  return VALID_PAGES.has(raw) ? raw : 'home';
+}
+
 function seedScans() {
   return [
-    { ...SAMPLES['c-pointers'], runId: 's-1', timestamp: 'Today, 14:12', apiKeyUsed: 'AIza…9f2K' },
-    { ...SAMPLES['java-oop'], runId: 's-2', timestamp: 'Yesterday, 21:05', apiKeyUsed: 'AQ.x…4m1P' },
-    { ...SAMPLES['python-recursion'], runId: 's-3', timestamp: 'Dec 19, 18:40', apiKeyUsed: 'AIza…9f2K' },
+    {
+      ...SAMPLES['c-pointers'],
+      runId: 's-1',
+      timestamp: 'Today, 14:12',
+      apiKeyUsed: 'No key (Local)',
+    },
+    {
+      ...SAMPLES['java-oop'],
+      runId: 's-2',
+      timestamp: 'Yesterday, 21:05',
+      apiKeyUsed: 'AIza…9f2K',
+    },
+    {
+      ...SAMPLES['python-recursion'],
+      runId: 's-3',
+      timestamp: 'Dec 19, 18:40',
+      apiKeyUsed: 'AQ.x…4m1P',
+    },
   ];
 }
 
 export default function App() {
-  const [page, setPage] = useState('tool');
+  const [page, setPage] = useState(() => getPageFromHash());
   const [apiKey, setApiKey] = useState(() => {
-    try { return localStorage.getItem(STORAGE_KEY) || ''; } catch { return ''; }
+    try {
+      return localStorage.getItem(STORAGE_KEY) || '';
+    } catch {
+      return '';
+    }
   });
   const [scans, setScans] = useState(() => {
     try {
       const raw = localStorage.getItem(STORAGE_SCANS);
-      return raw ? JSON.parse(raw) : seedScans();
-    } catch { return seedScans(); }
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+      return seedScans();
+    } catch {
+      return seedScans();
+    }
   });
   const [reopenedResult, setReopenedResult] = useState(null);
+  const [diffSeed, setDiffSeed] = useState({ code: '', lang: 'auto' });
   const [tourOpen, setTourOpen] = useState(false);
   const [keyGuideOpen, setKeyGuideOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toast, setToast] = useState(null);
 
   useEffect(() => {
-    try { localStorage.setItem(STORAGE_SCANS, JSON.stringify(scans.slice(0, 40))); } catch {}
+    try {
+      localStorage.setItem(STORAGE_SCANS, JSON.stringify(scans.slice(0, 40)));
+    } catch {
+      // Ignore storage quota errors
+    }
   }, [scans]);
 
   useEffect(() => {
     try {
       if (apiKey) localStorage.setItem(STORAGE_KEY, apiKey);
       else localStorage.removeItem(STORAGE_KEY);
-    } catch {}
+    } catch {
+      // Ignore storage errors
+    }
   }, [apiKey]);
 
-  const showToast = (msg) => {
+  // Sync page state with browser hash (back/forward navigation & direct links)
+  useEffect(() => {
+    const syncFromHash = () => {
+      const next = getPageFromHash();
+      setPage(next);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
+    window.addEventListener('hashchange', syncFromHash);
+    return () => window.removeEventListener('hashchange', syncFromHash);
+  }, []);
+
+  // Global Cmd/Ctrl+K Command Palette shortcut
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const showToast = useCallback((msg) => {
     setToast(msg);
     window.clearTimeout(window.__hbWeavToast);
     window.__hbWeavToast = window.setTimeout(() => setToast(null), 2400);
-  };
+  }, []);
+
+  const go = useCallback((id, options = {}) => {
+    const target = VALID_PAGES.has(id) ? id : 'home';
+    setPage(target);
+    const nextHash = `#/${target}`;
+    if (window.location.hash !== nextHash) {
+      window.history.pushState(null, '', nextHash);
+    }
+    if (!options.skipScroll) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, []);
 
   const activeKeyMasked = apiKey.trim() ? maskApiKey(apiKey) : 'Demo key';
 
-  const handleRunComplete = (result, usedKeyMasked) => {
+  const handleRunComplete = useCallback((result, usedKeyMasked) => {
     const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     setScans((prev) => [
-      { ...result, runId: `s-${Date.now()}`, timestamp: `Today, ${time}`, apiKeyUsed: usedKeyMasked },
+      {
+        ...result,
+        runId: `s-${Date.now()}`,
+        timestamp: `Today, ${time}`,
+        apiKeyUsed: usedKeyMasked || 'No key (Local)',
+      },
       ...prev,
     ]);
-  };
+  }, []);
 
-  const go = (id) => {
-    setPage(id);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const handleSelectSample = useCallback(
+    (sampleId) => {
+      const sample = SAMPLES[sampleId];
+      if (!sample) return;
+      setReopenedResult({ ...sample, _reopenAt: Date.now() });
+      go('tool');
+      showToast(`Loaded sample: ${sample.fileName}`);
+      window.setTimeout(() => {
+        document.getElementById('studio')?.scrollIntoView({ behavior: 'smooth' });
+      }, 120);
+    },
+    [go, showToast]
+  );
 
-  const handleStartTutorial = () => {
-    if (page !== 'tool') setPage('tool');
-    window.setTimeout(() => setTourOpen(true), 120);
-  };
+  const handleOpenScan = useCallback(
+    (scan) => {
+      setReopenedResult({ ...scan, _reopenAt: Date.now() });
+      go('tool');
+      window.setTimeout(() => {
+        document.getElementById('studio')?.scrollIntoView({ behavior: 'smooth' });
+      }, 120);
+    },
+    [go]
+  );
+
+  const handleDeleteScan = useCallback(
+    (runId) => {
+      setScans((prev) => prev.filter((s) => s.runId !== runId));
+      showToast('Removed scan');
+    },
+    [showToast]
+  );
+
+  const handleStartTutorial = useCallback(() => {
+    if (page !== 'tool') go('tool', { skipScroll: true });
+    window.setTimeout(() => setTourOpen(true), 160);
+  }, [page, go]);
+
+  const handleOpenRulePlayground = useCallback(() => {
+    const seed = SAMPLES['c-pointers'];
+    setDiffSeed({
+      code: seed?.rawOcr || '',
+      lang: 'C',
+    });
+    go('diff');
+    showToast('Opened OCR Rule Playground');
+  }, [go, showToast]);
 
   return (
     <div className="flex min-h-screen flex-col bg-cobalt text-espresso">
-      {/* Seamless Weav-style cobalt top bar */}
-      <header className="no-print bg-cobalt px-5 text-white sm:px-10 lg:px-16">
-        <div className="mx-auto flex h-[82px] max-w-[1200px] items-center justify-between gap-4">
-          <button type="button" onClick={() => go('tool')} className="shrink-0">
-            <BrandLogo tone="light" size={24} />
-          </button>
+      <Navbar
+        page={page}
+        onNavigate={go}
+        onOpenCommandPalette={() => setPaletteOpen(true)}
+        onOpenAccount={() => setAccountOpen(true)}
+        onMobileMenuChange={setMobileMenuOpen}
+        scanCount={scans.length}
+      />
 
-          <nav className="hidden items-center gap-7 text-[15px] font-normal md:flex" aria-label="Main navigation">
-            {[
-              { id: 'tool', label: 'Tool' },
-              { id: 'why', label: 'Why Us' },
-              { id: 'history', label: 'History', tour: 'history' },
-            ].map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                data-tour={item.tour}
-                onClick={() => go(item.id)}
-                className={`transition-colors ${page === item.id ? 'font-medium text-blush' : 'text-white/90 hover:text-white'}`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-3 sm:gap-5">
-            <button
-              type="button"
-              onClick={() => setAccountOpen(true)}
-              className="hidden text-[15px] font-normal text-white/90 hover:text-white sm:inline"
-            >
-              Sign in
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                if (page !== 'tool') go('tool');
-                setTimeout(() => document.getElementById('studio')?.scrollIntoView({ behavior: 'smooth' }), 80);
-              }}
-              className="inline-flex h-[40px] items-center rounded-[12px] bg-blush px-4 text-[14.5px] font-medium text-cobalt transition-opacity hover:opacity-95"
-            >
-              Try free
-            </button>
-          </div>
-        </div>
-
-        {/* Compact mobile nav row */}
-        <div className="flex items-center justify-center gap-6 border-t border-white/15 py-2.5 text-[14px] md:hidden">
-          {[
-            { id: 'tool', label: 'Tool' },
-            { id: 'why', label: 'Why Us' },
-            { id: 'history', label: 'History' },
-          ].map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => go(item.id)}
-              className={page === item.id ? 'font-medium text-blush' : 'text-white/85'}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      </header>
-
-      {/* Main Content */}
       <main className="flex-1">
-        {page === 'tool' && (
-          <motion.div key="tool" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
-            <WeavHome
-              apiKey={apiKey}
-              onApiKeyChange={setApiKey}
-              onOpenKeyGuide={() => setKeyGuideOpen(true)}
-              onStartTutorial={handleStartTutorial}
-              onRunComplete={handleRunComplete}
-              initialResult={reopenedResult}
-              onNavigate={go}
-              onToast={showToast}
-            />
-          </motion.div>
-        )}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={page}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18, ease: 'easeOut' }}
+          >
+            {page === 'home' && (
+              <HomePage
+                onNavigate={go}
+                onStartTutorial={handleStartTutorial}
+                onOpenKeyGuide={() => setKeyGuideOpen(true)}
+                apiKey={apiKey}
+                onApiKeyChange={setApiKey}
+                onSelectSample={handleSelectSample}
+              />
+            )}
 
-        {page === 'why' && (
-          <motion.div key="why" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
-            <WhyUs onGoTool={() => go('tool')} />
-          </motion.div>
-        )}
+            {page === 'tool' && (
+              <ToolPage
+                apiKey={apiKey}
+                onApiKeyChange={setApiKey}
+                onOpenKeyGuide={() => setKeyGuideOpen(true)}
+                onStartTutorial={handleStartTutorial}
+                onRunComplete={handleRunComplete}
+                initialResult={reopenedResult}
+                onToast={showToast}
+                onNavigate={go}
+              />
+            )}
 
-        {page === 'history' && (
-          <motion.div key="history" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
-            <PersonalHistory
-              scans={scans}
-              activeKeyMasked={activeKeyMasked}
-              onOpenScan={(scan) => {
-                setReopenedResult(scan);
-                go('tool');
-                setTimeout(() => document.getElementById('studio')?.scrollIntoView({ behavior: 'smooth' }), 100);
-              }}
-              onDeleteScan={(runId) => {
-                setScans((prev) => prev.filter((s) => s.runId !== runId));
-                showToast('Removed scan');
-              }}
-            />
+            {page === 'no-key' && (
+              <NoKeyStudioPage
+                onRunComplete={handleRunComplete}
+                onToast={showToast}
+                onNavigate={go}
+              />
+            )}
+
+            {page === 'diff' && (
+              <DiffPlaygroundPage
+                onToast={showToast}
+                initialCode={diffSeed.code}
+                initialLang={diffSeed.lang}
+              />
+            )}
+
+            {page === 'cheat-sheets' && (
+              <CheatSheetsPage
+                onToast={showToast}
+                onOpenInDiff={(code, lang) => {
+                  setDiffSeed({ code, lang });
+                  go('diff');
+                }}
+              />
+            )}
+
+            {page === 'history' && (
+              <PersonalHistory
+                scans={scans}
+                activeKeyMasked={activeKeyMasked}
+                onOpenScan={handleOpenScan}
+                onDeleteScan={handleDeleteScan}
+              />
+            )}
+
+            {page === 'why' && <WhyUs onNavigate={go} />}
+
+            {page === 'docs' && (
+              <DocsPage
+                onNavigate={go}
+                onOpenKeyGuide={() => setKeyGuideOpen(true)}
+              />
+            )}
           </motion.div>
-        )}
+        </AnimatePresence>
       </main>
 
-      {/* Signature Weav White Rounded-Top Pre-Footer CTA + Disclaimer + 4-Col Footer */}
-      <div className={`no-print ${page === 'tool' ? 'bg-espresso' : 'bg-stone-bg'} pt-6`}>
-        <footer className="rounded-t-[24px] bg-white px-5 pb-12 pt-16 text-espresso sm:px-10 lg:px-16">
-          <div className="mx-auto max-w-[1200px]">
-            {/* Pre-footer callout */}
-            <div className="flex flex-col items-start justify-between gap-6 border-b border-hairline pb-14 md:flex-row md:items-end">
-              <div>
-                <h2 className="weav-display max-w-[18ch] text-[clamp(2.2rem,4.5vw,3.75rem)] text-cobalt">
-                  You&apos;ve seen how it works. Now clean up your notes.
-                </h2>
-                <p className="mt-4 max-w-[56ch] text-[15px] text-espresso-muted">
-                  We&apos;re working on adding our own API keys, but at the moment we can&apos;t afford to cover them—so you need to provide your own free Gemini API key.{' '}
-                  <button type="button" onClick={() => setKeyGuideOpen(true)} className="font-medium text-cobalt underline underline-offset-4">
-                    How to get one
-                  </button>
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  go('tool');
-                  setTimeout(() => document.getElementById('studio')?.scrollIntoView({ behavior: 'smooth' }), 100);
-                }}
-                className="inline-flex h-[48px] shrink-0 items-center gap-2 rounded-[12px] bg-cobalt px-6 text-[15px] font-medium text-white hover:bg-cobalt-dark"
-              >
-                Open PDF tool <ArrowRight className="h-4 w-4" />
-              </button>
-            </div>
+      <Footer
+        page={page}
+        onNavigate={go}
+        onOpenKeyGuide={() => setKeyGuideOpen(true)}
+        onStartTutorial={handleStartTutorial}
+        onOpenCommandPalette={() => setPaletteOpen(true)}
+      />
 
-            {/* 4-column footer matching weav.com with enlarged BrandLogo */}
-            <div className="grid grid-cols-2 gap-10 py-12 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
-              <div className="col-span-2 md:col-span-1">
-                <BrandLogo tone="dark" size={34} wordClass="text-[28px]" />
-                <p className="mt-3.5 max-w-[28ch] text-[13.5px] leading-relaxed text-espresso-muted">
-                  Clean, copy-ready notes from scanned engineering PDFs.
-                </p>
-              </div>
+      {/* Floating circular dark tutorial launcher */}
+      {!mobileMenuOpen && (
+        <button
+          type="button"
+          onClick={handleStartTutorial}
+          title="Start quick tutorial"
+          aria-label="Start quick tutorial"
+          className="no-print fixed bottom-4 right-4 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-espresso text-white shadow-[0_16px_40px_rgba(38,35,32,0.32)] transition-transform hover:scale-105 sm:bottom-5 sm:right-5 sm:h-12 sm:w-12"
+        >
+          <Play className="ml-0.5 h-3.5 w-3.5 fill-current sm:h-4 sm:w-4" />
+        </button>
+      )}
 
-              <div className="space-y-2.5 text-[14.5px]">
-                <p className="text-[13px] font-medium text-espresso-muted">Product</p>
-                <ul className="space-y-2">
-                  <li><button type="button" onClick={() => go('tool')} className="hover:text-cobalt">PDF Tool</button></li>
-                  <li><button type="button" onClick={() => go('why')} className="hover:text-cobalt">Why Us</button></li>
-                  <li><button type="button" onClick={() => go('history')} className="hover:text-cobalt">Your History</button></li>
-                </ul>
-              </div>
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        onNavigate={go}
+        onSelectSample={handleSelectSample}
+        onStartTutorial={handleStartTutorial}
+        onOpenKeyGuide={() => setKeyGuideOpen(true)}
+        onOpenRulePlayground={handleOpenRulePlayground}
+        onOpenAccount={() => setAccountOpen(true)}
+      />
 
-              <div className="space-y-2.5 text-[14.5px]">
-                <p className="text-[13px] font-medium text-espresso-muted">Resources</p>
-                <ul className="space-y-2">
-                  <li><button type="button" onClick={handleStartTutorial} className="hover:text-cobalt">Tutorial</button></li>
-                  <li><button type="button" onClick={() => setKeyGuideOpen(true)} className="hover:text-cobalt">API Key Guide</button></li>
-                  <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer" className="hover:text-cobalt">Google AI Studio</a></li>
-                </ul>
-              </div>
+      <TutorialTour
+        open={tourOpen}
+        onClose={() => setTourOpen(false)}
+        onOpenKeyGuide={() => setKeyGuideOpen(true)}
+        onNavigate={go}
+      />
 
-              <div className="space-y-2.5 text-[14.5px]">
-                <p className="text-[13px] font-medium text-espresso-muted">Creator</p>
-                <ul className="space-y-2">
-                  <li><a href="https://github.com/ShashwatTripathi08/Heisenbug_agent" target="_blank" rel="noreferrer" className="hover:text-cobalt">GitHub</a></li>
-                  <li><a href="https://linkedin.com/in/shashwat-tripathi" target="_blank" rel="noreferrer" className="hover:text-cobalt">LinkedIn</a></li>
-                  <li><a href="https://instagram.com/shashwat.tripathi18" target="_blank" rel="noreferrer" className="hover:text-cobalt">Instagram</a></li>
-                </ul>
-              </div>
-            </div>
+      <ApiKeyGuideModal
+        open={keyGuideOpen}
+        onClose={() => setKeyGuideOpen(false)}
+        onOpenNoKey={() => go('no-key')}
+      />
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline pr-14 pt-6 text-[13px] text-espresso-muted">
-              <span>Built by Shashwat Tripathi</span>
-              <span>© 2026 Heisenbug</span>
-            </div>
-          </div>
-        </footer>
-      </div>
-
-      {/* Floating circular dark launcher echoing weav.com — opens the animated tutorial anytime */}
-      <button
-        type="button"
-        onClick={handleStartTutorial}
-        title="Start quick tutorial"
-        aria-label="Start quick tutorial"
-        className="no-print fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-espresso text-white shadow-[0_16px_40px_rgba(38,35,32,0.32)] transition-transform hover:scale-105"
-      >
-        <Play className="ml-0.5 h-4 w-4 fill-current" />
-      </button>
-
-      <TutorialTour open={tourOpen} onClose={() => setTourOpen(false)} onOpenKeyGuide={() => setKeyGuideOpen(true)} />
-      <ApiKeyGuideModal open={keyGuideOpen} onClose={() => setKeyGuideOpen(false)} />
       <AccountModal open={accountOpen} onClose={() => setAccountOpen(false)} />
 
       <AnimatePresence>

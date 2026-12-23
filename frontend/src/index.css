@@ -53,6 +53,43 @@
     outline: 2px solid #2052eb;
     outline-offset: 2px;
   }
+
+  /* Crisp subtle scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(38, 35, 32, 0.22) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: rgba(38, 35, 32, 0.2);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(32, 82, 235, 0.45);
+  }
+}
+
+/* Dark surface scrollbar helper */
+.scroll-dark {
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+.scroll-dark::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+.scroll-dark::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(250, 219, 229, 0.55);
 }
 
 @layer components {
@@ -99,6 +136,107 @@
     border: 1px solid rgba(38, 35, 32, 0.16);
     color: #262320;
   }
+
+  /* Subtle cobalt grid overlay utility */
+  .bg-dot-subtle {
+    background-image: radial-gradient(rgba(38, 35, 32, 0.08) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+}
+
+/* ============================================================================
+   React Bits Keyframes (ShinyText sweep, StarBorder orbit, shimmer, float)
+   ============================================================================ */
+
+@keyframes rb-shine {
+  0% {
+    background-position: 100%;
+  }
+  100% {
+    background-position: -100%;
+  }
+}
+
+@keyframes shiny-sweep {
+  0% {
+    background-position: 200% center;
+  }
+  100% {
+    background-position: -200% center;
+  }
+}
+
+@keyframes rb-star-movement-bottom {
+  0% {
+    transform: translate(0%, 0%);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-100%, 0%);
+    opacity: 0;
+  }
+}
+
+@keyframes rb-star-movement-top {
+  0% {
+    transform: translate(0%, 0%);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(100%, 0%);
+    opacity: 0;
+  }
+}
+
+@keyframes star-border-rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes hb-pulse-soft {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+.animate-shine {
+  animation: rb-shine 3.5s linear infinite;
+}
+
+.animate-shiny-sweep {
+  animation: shiny-sweep 4s linear infinite;
+}
+
+.animate-star-movement-bottom {
+  animation: rb-star-movement-bottom 5s linear infinite alternate;
+}
+
+.animate-star-movement-top {
+  animation: rb-star-movement-top 5s linear infinite alternate;
+}
+
+.animate-star-border-rotate {
+  animation: star-border-rotate 6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-shine,
+  .animate-shiny-sweep,
+  .animate-star-movement-bottom,
+  .animate-star-movement-top,
+  .animate-star-border-rotate {
+    animation: none !important;
+  }
 }
 
 /* Syntax highlight tokens inside dark espresso code viewer */
@@ -109,7 +247,35 @@
 .tok-meta { color: #a5f0f3; }
 .tok-cmt { color: #8c8882; font-style: italic; }
 
+/* Print Styles — clean notes, code diffs, and cheat sheets */
 @media print {
-  .no-print { display: none !important; }
-  body { background: #fff !important; color: #000 !important; }
+  .no-print {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 12pt !important;
+  }
+
+  main {
+    background: #ffffff !important;
+  }
+
+  pre,
+  code {
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    page-break-inside: avoid;
+  }
+
+  section,
+  article,
+  .weav-card {
+    box-shadow: none !important;
+    border-color: #d4d4d4 !important;
+    break-inside: avoid;
+  }
 }
