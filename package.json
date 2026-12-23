@@ -4,9 +4,14 @@
   "version": "3.0.0",
   "description": "Root forwarding scripts for the Heisenbug frontend in ./frontend",
   "scripts": {
+    "postinstall": "npm --prefix frontend install --include=dev",
+    "ensure:frontend": "node -e \"const fs=require('fs'),cp=require('child_process');if(!fs.existsSync('frontend/node_modules/.bin/vite')&&!fs.existsSync('frontend/node_modules/.bin/vite.cmd'))cp.execSync('npm --prefix frontend install --include=dev',{stdio:'inherit'})\"",
+    "predev": "npm run ensure:frontend",
     "dev": "npm --prefix frontend run dev",
+    "prebuild": "npm run ensure:frontend",
     "build": "npm --prefix frontend run build",
+    "prepreview": "npm run ensure:frontend",
     "preview": "npm --prefix frontend run preview",
-    "install:frontend": "npm --prefix frontend install"
+    "install:frontend": "npm --prefix frontend install --include=dev"
   }
 }
